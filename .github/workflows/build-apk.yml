@@ -27,13 +27,7 @@ jobs:
           cp icon.png app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
           cp icon-fg.png app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png
           cp icon-bg.png app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png
-          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'XML'
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@mipmap/ic_launcher_background"/>
-              <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
-          </adaptive-icon>
-          XML
+          cp ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
 
       - name: Set up Java
         uses: actions/setup-java@v4
