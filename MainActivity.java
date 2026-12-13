@@ -11,6 +11,7 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.view.View;
+import androidx.browser.customtabs.CustomTabsIntent;
 import android.webkit.ConsoleMessage;
 import android.webkit.DownloadListener;
 import android.webkit.JavascriptInterface;
@@ -135,11 +136,20 @@ public class MainActivity extends Activity {
         return false;
     }
 
+    /** Chrome Custom Tab: অ্যাপের ভেতরেই একটা ব্রাউজার-পেজ হিসেবে খোলে (Google সাইন-ইন চলে)। */
     private void openExternal(String url) {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            CustomTabsIntent tab = new CustomTabsIntent.Builder()
+                    .setShowTitle(true)
+                    .setToolbarColor(0xFF188038)
+                    .build();
+            tab.launchUrl(this, Uri.parse(url));
         } catch (Exception e) {
-            toast("ব্রাউজার খোলা যায়নি");
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Exception e2) {
+                toast("ব্রাউজার খোলা যায়নি");
+            }
         }
     }
 
