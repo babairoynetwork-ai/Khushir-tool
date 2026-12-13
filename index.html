@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>মোশন ভিডিও মেকার · খুশির ঘর</title>
+<style>
+:root{--ink:#202124;--mute:#5f6368;--line:#dadce0;--card:#f8f9fa;--g:#81c995;--gink:#0b3d1c;--err:#d93025;--ok:#137333;--code:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:16px 14px 40px}
+.head{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+.logo{width:42px;height:42px;border-radius:10px;background:var(--g);color:var(--gink);display:flex;align-items:center;justify-content:center;font-size:20px;flex:none}
+h1{font-size:1.3rem;margin:0;font-weight:600}
+.sub{font-size:.8rem;color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ct{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--g);color:var(--gink);font-size:.8rem;display:flex;align-items:center;justify-content:center}
+.warn{background:#fef7e0;border:1px solid #fdd663;color:#594300;border-radius:10px;padding:8px 10px;font-size:.82rem;margin-bottom:8px}
+button,.btn{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 12px;text-align:center;text-decoration:none;display:block}
+button.g,.btn.g{background:var(--g);color:var(--gink);border-color:var(--g);font-weight:600}
+button.rb{background:linear-gradient(90deg,#f97316,#ec4899);color:#fff;border:0;font-weight:600;width:100%;padding:12px;font-size:1rem}
+button.st{background:#d93025;color:#fff;border:0;font-weight:600;width:100%;padding:12px;font-size:1rem;display:none}
+button:disabled{opacity:.5}
+.w{width:100%}
+.row3{display:grid;grid-template-columns:1.2fr 1.2fr 1fr;gap:6px;margin-bottom:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+textarea{width:100%;height:230px;resize:vertical;background:var(--code);color:#3c4043;border:1px solid var(--line);border-radius:10px;padding:10px;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+label{font-size:.75rem;color:var(--mute);display:block;margin-bottom:3px}
+select,input[type=number]{width:100%;font:inherit;font-size:.85rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px;color:var(--ink)}
+.note{font-size:.82rem;color:var(--mute);margin-top:8px;min-height:1.2em}
+.note.e{color:var(--err)}.note.ok{color:var(--ok)}
+.item{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px}
+.item .t{display:flex;gap:8px;align-items:center}
+.bd{background:var(--g);color:var(--gink);border-radius:99px;padding:1px 9px;font:600 .72rem ui-monospace,monospace;white-space:nowrap}
+.nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82rem}
+.mt{font-size:.72rem;color:var(--mute);white-space:nowrap}
+.x{padding:1px 8px;border-radius:99px;display:inline-block}
+.item button.s{margin-top:8px;font-size:.8rem;padding:4px 10px;display:inline-block}
+#pvw{background:#f1f3f4;border-radius:10px;padding:8px}
+#pv{margin:0 auto;background:#000;border-radius:4px;overflow:hidden}
+progress{width:100%;height:10px;margin-top:10px;display:none}
+#res{display:none;margin-top:10px}
+#vid{width:100%;max-height:60vh;background:#000;border-radius:10px}
+.foot{text-align:center;font-size:.72rem;color:var(--mute);margin-top:14px}
+hr{border:0;border-top:1px solid var(--line);margin:12px 0}
+</style>
+</head>
+<body>
+<main>
+<a href="../" style="display:inline-block;background:#f1f3f4;border-radius:99px;padding:6px 14px;font-size:.85rem;text-decoration:none;color:#202124;margin-bottom:10px">← সব টুল</a>
+<div class="head"><div class="logo">▶</div><div><h1>মোশন ভিডিও মেকার</h1><div class="sub">কোড পেস্ট করুন → প্রিভিউ দেখুন → MP4 ডাউনলোড করুন</div></div></div>
+<div class="note" id="lib"></div>
+
+<section class="card">
+  <div class="ct"><span class="num">১</span>কোড</div>
+  <div class="warn">🔒 <b>সতর্কতা:</b> অপরিচিত কারও দেওয়া কোড কখনো পেস্ট করবেন না। শুধু নিজের Claude থেকে বানানো কোড ব্যবহার করুন।</div>
+  <div class="row3">
+    <button class="g" id="paste">📋 পেস্ট করুন</button>
+    <button id="openf">📂 ফাইল খুলুন</button>
+    <button id="clr">🗑️ মুছুন</button>
+  </div>
+  <input type="file" id="fcode" accept=".jsx,.tsx,.js,.ts,.txt" hidden>
+  <textarea id="code" spellcheck="false">import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
+
+export const compositionConfig = { id: 'Hello', durationInFrames: 120, fps: 30, width: 720, height: 1280 };
+
+export default function Hello() {
+  const frame = useCurrentFrame();
+  const { fps, height } = useVideoConfig();
+  const pop = spring({ frame, fps, config: { damping: 12 } });
+  const y = interpolate(frame, [0, 120], [height * 0.75, height * 0.4]);
+  return (
+    <AbsoluteFill style={{ background: '#312e81' }}>
+      <div style={{ position: 'absolute', top: 160, left: 0, right: 0, textAlign: 'center', color: '#fff', fontSize: 72, fontWeight: 700, transform: `scale(${pop})` }}>হ্যালো দুনিয়া</div>
+      <div style={{ position: 'absolute', left: 250, top: y, width: 220, height: 220, borderRadius: '50%', background: '#f59e0b' }} />
+    </AbsoluteFill>
+  );
+}</textarea>
+  <button class="w" id="upd" style="margin-top:8px">🔄 প্রিভিউ আপডেট করুন</button>
+  <div class="note" id="err"></div>
+</section>
+
+<section class="card">
+  <div class="ct"><span class="num">২</span>নিজের ছবি ও অডিও (ঐচ্ছিক)</div>
+  <div class="sub" style="margin-bottom:8px">ফাইল আপনার ফোনেই থাকে, কোথাও আপলোড হয় না। কোডে ব্যবহার করতে: <code>images[1].url</code>, <code>audios[1].url</code></div>
+  <div class="row2">
+    <button id="aimg">🖼️ ছবি যোগ করুন</button>
+    <button id="aaud">🎵 অডিও যোগ করুন</button>
+  </div>
+  <input type="file" id="fimg" accept="image/*" multiple hidden>
+  <input type="file" id="faud" accept="audio/*,video/*" multiple hidden>
+  <div id="assets"></div>
+  <button class="g w" id="cpy" style="margin-top:10px">📋 Claude-কে বলার লাইন কপি করুন</button>
+  <div class="note" id="cmsg"></div>
+</section>
+
+<section class="card">
+  <div class="ct"><span class="num">৩</span>প্রিভিউ ও সেটিংস</div>
+  <label>লাইভ প্রিভিউ</label>
+  <div id="pvw"><div id="pv"></div></div>
+  <div class="row2" style="margin-top:10px">
+    <div><label>আকার</label><select id="asp"><option value="9:16">খাড়া ৯:১৬ (রিলস/শর্টস)</option><option value="16:9">আড়াআড়ি ১৬:৯</option><option value="1:1">বর্গ ১:১</option></select></div>
+    <div><label>কোয়ালিটি</label><select id="qual"><option value="720">৭২০p (দ্রুত)</option><option value="1080">১০৮০p (ধীর)</option></select></div>
+    <div><label>FPS</label><select id="fps"><option value="auto">কোড অনুযায়ী</option><option value="24">২৪ fps</option><option value="30">৩০ fps</option><option value="60">৬০ fps</option></select></div>
+    <div><label>দৈর্ঘ্য (সেকেন্ড)</label><input type="number" id="dur" min="1" step="0.1" placeholder="কোড অনুযায়ী"></div>
+  </div>
+  <div class="note" id="sum"></div>
+  <hr>
+  <button class="rb" id="rend">🎬 Render MP4</button>
+  <button class="st" id="stop">⏹ থামান</button>
+  <progress id="pg" value="0" max="1"></progress>
+  <div class="note" id="rmsg"></div>
+  <div id="res">
+    <label>তৈরি হওয়া ভিডিও</label>
+    <video id="vid" controls playsinline></video>
+    <div class="row2" style="margin-top:10px">
+      <a class="btn g" id="dl" download="motion-video.mp4">⬇️ MP4 ডাউনলোড</a>
+      <button id="shr">📤 শেয়ার করুন</button>
+    </div>
+  </div>
+</section>
+
+<div style="text-align:center;margin:4px 0 12px"><button class="g" id="subb" style="display:inline-block;padding:9px 18px">💬 সাবটাইটেল বানান</button></div>
+<section class="card" id="subp" style="display:none">
+  <div class="ct">💬 সাবটাইটেল</div>
+  <div class="sub" style="margin-bottom:8px">ভিডিওর লেখা এখানে দিন। প্রতিটি লাইন একটা ক্যাপশন হবে। এক লাইনে পুরো লেখা দিলে বাক্য ধরে ভাগ হবে। সময় লেখার দৈর্ঘ্য অনুযায়ী সমানভাবে ভাগ হয়, শব্দের সাথে হুবহু মেলে না।</div>
+  <textarea id="subt" style="height:110px;font-family:inherit;font-size:.9rem" placeholder="এখানে লিখুন বা পেস্ট করুন…"></textarea>
+  <div class="row2" style="margin-top:8px"><button class="g" id="suba">✅ চালু করুন</button><button id="subx">❌ বন্ধ করুন</button></div>
+  <div class="note" id="smsg"></div>
+</section>
+
+<div class="foot">এটি একটি ফ্রি টুল। আপনার কোড, ছবি, অডিও ও ভিডিও কোনো সার্ভারে যায় না, সবই আপনার ব্রাউজারে হয়। Remotion দিয়ে তৈরি, Remotion-এর লাইসেন্স শর্ত নিজে দেখে নিন।</div>
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const even = n => Math.max(2, Math.round(n / 2) * 2);
+const msg = (id, s, c) => { const m = $(id); m.textContent = s || ''; m.className = 'note' + (c ? ' ' + c : ''); };
+const fmt = s => { s = Math.max(0, Math.round(s)); return s < 60 ? bn(s) + ' সেকেন্ড' : bn(Math.floor(s / 60)) + ' মিনিট ' + bn(s % 60) + ' সেকেন্ড'; };
+
+// কোডের ভেতর থেকে ব্যবহার করা যায়: images[1].url, audios[1].url
+const images = [null], audios = [null];
+let React, RDC, Remotion, Player, WebR, Sucrase, V, root = null, cur = null, busy = false, abortC = null, wl = null, blobUrl = '', blobFile = null;
+
+/* ---------- লাইব্রেরি লোড ---------- */
+async function boot() {
+  msg('lib', 'লাইব্রেরি লোড হচ্ছে… (প্রথমবার একটু সময় লাগবে)');
+  const D = '?deps=react@18.3.1,react-dom@18.3.1';
+  try {
+    V = (await (await fetch('https://cdn.jsdelivr.net/npm/remotion@4/package.json')).json()).version;
+    const [r, rd, rm, pl, su] = await Promise.all([
+      import('https://esm.sh/react@18.3.1'),
+      import('https://esm.sh/react-dom@18.3.1/client' + D),
+      import('https://esm.sh/remotion@' + V + D),
+      import('https://esm.sh/@remotion/player@' + V + D),
+      import('https://esm.sh/sucrase@3.35.0')
+    ]);
+    React = r.default || r; RDC = rd; Remotion = rm; Player = pl.Player; Sucrase = su;
+  } catch (e) {
+    msg('lib', 'লাইব্রেরি লোড হয়নি। ইন্টারনেট ঠিক আছে কি না দেখে পেজ রিফ্রেশ করুন।', 'e'); return;
+  }
+  try { WebR = await import('https://esm.sh/@remotion/web-renderer@' + V + D); } catch (e) { WebR = null; }
+  msg('lib', WebR ? '' : 'প্রিভিউ চলবে, কিন্তু MP4 রেন্ডারের লাইব্রেরি লোড হয়নি। পেজ রিফ্রেশ করে দেখুন।', WebR ? '' : 'e');
+  update();
+}
+
+/* ---------- কোড কম্পাইল ---------- */
+function niceErr(e) {
+  const m = String(e && e.message || e);
+  if (/Unexpected token|Unexpected end|Expected|Missing|Unterminated/.test(m)) return 'কোডে লেখার ভুল আছে, সম্ভবত পুরো কোড পেস্ট হয়নি। (' + m + ')';
+  if (/কম্পোনেন্ট|প্যাকেজ/.test(m)) return m;
+  return 'সমস্যা: ' + m;
+}
+async function compile(src) {
+  if (!src.trim()) throw new Error('কোড বক্স খালি। আগে কোড পেস্ট করুন।');
+  const mods = { remotion: Remotion, react: React, '@remotion/player': { Player } };
+  for (const m of src.matchAll(/(?:from|import)\s*['"]([^'"]+)['"]/g)) {
+    const s = m[1];
+    if (mods[s] || s.startsWith('.')) continue;
+    try { mods[s] = await import('https://esm.sh/' + s + (s.startsWith('@remotion/') ? '@' + V : '') + '?deps=react@18.3.1,react-dom@18.3.1'); }
+    catch (e) { throw new Error('প্যাকেজ লোড হয়নি: ' + s); }
+  }
+  const js = Sucrase.transform(src, { transforms: ['typescript', 'jsx', 'imports'], production: true }).code;
+  const module = { exports: {} };
+  const req = s => { if (!(s in mods)) throw new Error('প্যাকেজ পাওয়া যায়নি: ' + s); return mods[s]; };
+  new Function('require', 'module', 'exports', 'React', 'images', 'audios', js)(req, module, module.exports, React, images, audios);
+  const ex = module.exports;
+  let Comp = ex.default;
+  if (typeof Comp !== 'function') { const k = Object.keys(ex).find(k => typeof ex[k] === 'function' && /^[A-Z]/.test(k)); Comp = k && ex[k]; }
+  if (typeof Comp !== 'function') throw new Error('কোডে কোনো React কম্পোনেন্ট এক্সপোর্ট করা নেই। "export default function ..." থাকতে হবে।');
+  return { Comp, config: ex.compositionConfig || {} };
+}
+
+/* ---------- সেটিংস ও প্রিভিউ ---------- */
+function getCfg() {
+  const c = cur.config, a = $('asp').value, q = +$('qual').value, f = $('fps').value, d = parseFloat($('dur').value);
+  const cf = +c.fps || 30, cdur = (+c.durationInFrames || Math.round((+c.durationSeconds || 5) * cf)) / cf;
+  let w, h;
+  if (a === '16:9') { h = even(q); w = even(q * 16 / 9); }
+  else if (a === '1:1') { w = h = even(q); }
+  else { w = even(q); h = even(q * 16 / 9); }
+  const fps = f === 'auto' ? cf : +f;
+  const dur = d > 0 ? d : cdur;
+  $('dur').placeholder = 'কোড অনুযায়ী: ' + bn(cdur.toFixed(1));
+  return { id: c.id || 'Video', Comp: withSubs(cur.Comp, subs), w, h, fps, dur, frames: Math.max(1, Math.round(dur * fps)) };
+}
+function mountPlayer() {
+  const g = getCfg();
+  msg('sum', 'আউটপুট: ' + bn(g.w) + '×' + bn(g.h) + ' · ' + bn(g.fps) + ' fps · ' + bn(g.dur.toFixed(1)) + ' সেকেন্ড');
+  const box = $('pv');
+  box.style.aspectRatio = g.w + '/' + g.h;
+  box.style.width = 'min(100%, ' + (60 * g.w / g.h).toFixed(1) + 'vh)';
+  if (!root) root = RDC.createRoot(box);
+  root.render(React.createElement(Player, {
+    key: Date.now(), component: g.Comp, durationInFrames: g.frames, fps: g.fps,
+    compositionWidth: g.w, compositionHeight: g.h, controls: true, loop: true, clickToPlay: true,
+    acknowledgeRemotionLicense: true, style: { width: '100%', height: '100%' },
+    errorFallback: ({ error }) => React.createElement('div', { style: { color: '#fff', padding: 12, fontSize: 12 } }, 'ত্রুটি: ' + error.message)
+  }));
+}
+async function update() {
+  if (!React) return;
+  try { cur = await compile($('code').value); mountPlayer(); msg('err', ''); }
+  catch (e) { cur = null; msg('err', niceErr(e), 'e'); }
+}
+function refresh() { if (cur && React) mountPlayer(); }
+['asp', 'qual', 'fps'].forEach(i => $(i).onchange = refresh);
+$('dur').oninput = refresh;
+$('upd').onclick = update;
+
+/* ---------- কোড বক্স ---------- */
+try { const s = localStorage.getItem('kg_vm_code'); if (s) $('code').value = s; } catch (e) {}
+let st; $('code').oninput = () => { clearTimeout(st); st = setTimeout(() => { try { localStorage.setItem('kg_vm_code', $('code').value); } catch (e) {} }, 500); };
+$('paste').onclick = async () => {
+  try { $('code').value = await navigator.clipboard.readText(); $('code').oninput(); update(); }
+  catch (e) { msg('err', 'ক্লিপবোর্ড পড়া যায়নি। বক্সে চেপে ধরে নিজে পেস্ট করুন।', 'e'); }
+};
+$('openf').onclick = () => $('fcode').click();
+$('fcode').onchange = async e => { const f = e.target.files[0]; if (!f) return; $('code').value = await f.text(); $('code').oninput(); e.target.value = ''; update(); };
+$('clr').onclick = () => { $('code').value = ''; $('code').oninput(); msg('err', ''); };
+
+/* ---------- ছবি ও অডিও ---------- */
+function drawAssets() {
+  const box = $('assets'); box.textContent = '';
+  const mk = (badge, name, meta, del) => {
+    const it = document.createElement('div'); it.className = 'item';
+    const t = document.createElement('div'); t.className = 't';
+    const b = document.createElement('span'); b.className = 'bd'; b.textContent = badge;
+    const n = document.createElement('span'); n.className = 'nm'; n.textContent = name;
+    const m = document.createElement('span'); m.className = 'mt'; m.textContent = meta;
+    const x = document.createElement('button'); x.className = 'x'; x.textContent = '✕'; x.onclick = del;
+    t.append(b, n, m, x); it.append(t); box.append(it); return it;
+  };
+  for (let i = 1; i < images.length; i++) mk('image(' + i + ')', images[i].name, images[i].width + '×' + images[i].height, () => { URL.revokeObjectURL(images[i].url); images.splice(i, 1); drawAssets(); update(); });
+  for (let i = 1; i < audios.length; i++) {
+    const a = audios[i];
+    const it = mk('audio(' + i + ')', a.name, bn(a.duration.toFixed(1)) + ' সেকেন্ড', () => { URL.revokeObjectURL(a.url); audios.splice(i, 1); drawAssets(); update(); });
+    const s = document.createElement('button'); s.className = 's'; s.textContent = 'দৈর্ঘ্য এটার সমান করুন';
+    s.onclick = () => { $('dur').value = a.duration.toFixed(1); refresh(); };
+    it.append(s);
+  }
+}
+$('aimg').onclick = () => $('fimg').click();
+$('aaud').onclick = () => $('faud').click();
+$('fimg').onchange = async e => {
+  for (const f of e.target.files) {
+    const url = URL.createObjectURL(f);
+    const d = await new Promise(r => { const im = new Image(); im.onload = () => r({ width: im.naturalWidth, height: im.naturalHeight }); im.onerror = () => r(null); im.src = url; });
+    if (!d) { URL.revokeObjectURL(url); msg('cmsg', 'ছবি পড়া যায়নি: ' + f.name, 'e'); continue; }
+    images.push({ url, name: f.name, ...d });
+  }
+  e.target.value = ''; drawAssets(); update();
+};
+$('faud').onchange = async e => {
+  for (const f of e.target.files) {
+    const url = URL.createObjectURL(f);
+    const dur = await new Promise(r => { const a = new Audio(); a.preload = 'metadata'; a.onloadedmetadata = () => r(a.duration); a.onerror = () => r(0); a.src = url; setTimeout(() => r(0), 8000); });
+    if (!dur || !isFinite(dur)) { URL.revokeObjectURL(url); msg('cmsg', 'অডিও পড়া যায়নি: ' + f.name, 'e'); continue; }
+    audios.push({ url, name: f.name, duration: dur });
+  }
+  e.target.value = ''; drawAssets(); update();
+};
+$('cpy').onclick = async () => {
+  const p = ['Remotion (React) কোড দাও। নিয়ম: ১) import শুধু "remotion" থেকে (AbsoluteFill, Sequence, useCurrentFrame, useVideoConfig, interpolate, spring, Img, Audio, random)। ২) ঠিক একটা default export করা React কম্পোনেন্ট। ৩) export const compositionConfig = { id: "Video", durationInFrames: ..., fps: 30, width: 720, height: 1280 }; ৪) Math.random বা Date ব্যবহার করবে না (random("seed") ব্যবহার করো)। ৫) ইন্টারনেট থেকে ছবি, ফন্ট বা অডিও নেবে না। ৬) CSS সহজ রাখো (সাধারণ div, text, transform, opacity)। শুধু কোড দাও।'];
+  if (images.length > 1) p.push('ছবি আছে, import ছাড়াই গ্লোবাল images অ্যারে থেকে নাও: ' + images.slice(1).map((im, i) => '<Img src={images[' + (i + 1) + '].url} /> (' + im.name + ', ' + im.width + '×' + im.height + ')').join(', ') + '।');
+  if (audios.length > 1) p.push('অডিও আছে, import ছাড়াই গ্লোবাল audios অ্যারে থেকে নাও: ' + audios.slice(1).map((a, i) => '<Audio src={audios[' + (i + 1) + '].url} /> (' + a.name + ', ' + a.duration.toFixed(1) + ' সেকেন্ড)').join(', ') + '। ভিডিওর দৈর্ঘ্য অডিওর সমান রাখো।');
+  const txt = p.join(' ');
+  try { await navigator.clipboard.writeText(txt); }
+  catch (e) { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  msg('cmsg', 'কপি হয়েছে ✓ এবার Claude-এর চ্যাটে পেস্ট করুন।', 'ok');
+};
+
+/* ---------- রেন্ডার ---------- */
+async function lock() { try { wl = await navigator.wakeLock.request('screen'); } catch (e) { wl = null; } }
+function unlock() { try { wl && wl.release(); } catch (e) {} wl = null; }
+document.addEventListener('visibilitychange', () => { if (busy && document.visibilityState === 'visible') lock(); });
+
+function setBusy(b) {
+  busy = b;
+  $('rend').style.display = b ? 'none' : 'block';
+  $('stop').style.display = b ? 'block' : 'none';
+  $('pg').style.display = b ? 'block' : 'none';
+  ['upd', 'paste', 'openf', 'clr', 'aimg', 'aaud'].forEach(i => $(i).disabled = b);
+}
+$('stop').onclick = () => { if (abortC) abortC.abort(); };
+$('rend').onclick = async () => {
+  if (busy) return;
+  if (!React) { msg('rmsg', 'লাইব্রেরি এখনো লোড হয়নি, একটু অপেক্ষা করুন।', 'e'); return; }
+  await update();
+  if (!cur) { msg('rmsg', 'আগে কোডের ত্রুটি ঠিক করুন।', 'e'); return; }
+  if (!WebR || !WebR.renderMediaOnWeb) { msg('rmsg', 'এই ব্রাউজারে বা Remotion ভার্সনে MP4 রেন্ডার সুবিধা পাওয়া যায়নি। Chrome ব্যবহার করে পেজ রিফ্রেশ করুন।', 'e'); return; }
+  const g = getCfg();
+  $('res').style.display = 'none'; $('vid').removeAttribute('src');
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = ''; }
+  abortC = new AbortController(); setBusy(true); await lock();
+  $('pg').value = 0; msg('rmsg', 'রেন্ডার শুরু হচ্ছে… এই পেজ খোলা ও স্ক্রিন অন রাখুন।');
+  const t0 = Date.now();
+  try {
+    const run = extra => WebR.renderMediaOnWeb({ ...extra,
+      composition: { id: g.id, component: g.Comp, durationInFrames: g.frames, fps: g.fps, width: g.w, height: g.h, defaultProps: {} },
+      inputProps: {}, container: 'mp4', signal: abortC.signal,
+      onProgress: p => {
+        const f = Math.max(p.renderedFrames || 0, p.encodedFrames || 0), r = Math.min(1, f / g.frames), el = (Date.now() - t0) / 1000;
+        $('pg').value = r;
+        msg('rmsg', bn(Math.round(r * 100)) + '%' + (r > 0.02 ? ' · আর প্রায় ' + fmt(el / r - el) : '') + ' · স্ক্রিন অন রাখুন');
+      }
+    });
+    let out;
+    try { out = await run(g.dur > 45 ? { outputTarget: 'web-fs' } : {}); }
+    catch (e) { if (g.dur > 45 && /outputTarget|web-fs|invalid|unknown/i.test(String(e && e.message))) out = await run({}); else throw e; }
+    const blob = await out.getBlob();
+    blobFile = new File([blob], 'motion-video.mp4', { type: 'video/mp4' });
+    blobUrl = URL.createObjectURL(blob);
+    $('vid').src = blobUrl; $('dl').href = blobUrl; $('res').style.display = 'block';
+    msg('rmsg', '✅ ভিডিও তৈরি! (' + bn((blob.size / 1048576).toFixed(1)) + ' MB, সময় লেগেছে ' + fmt((Date.now() - t0) / 1000) + ')', 'ok');
+  } catch (e) {
+    const m = String(e && e.message || e);
+    if (e && e.name === 'AbortError' || /abort/i.test(m)) msg('rmsg', 'রেন্ডার থামানো হয়েছে।');
+    else msg('rmsg', 'রেন্ডারে সমস্যা: ' + m + ' (কোডে ব্রাউজার-রেন্ডারার সাপোর্ট করে না এমন CSS থাকলে এমন হতে পারে, যেমন জটিল ফিল্টার বা WebGL। ছোট সাইজে আবার চেষ্টা করুন।)', 'e');
+  } finally { unlock(); setBusy(false); $('pg').style.display = 'none'; }
+};
+$('shr').onclick = async () => {
+  try {
+    if (blobFile && navigator.canShare && navigator.canShare({ files: [blobFile] })) await navigator.share({ files: [blobFile], title: 'মোশন ভিডিও' });
+    else msg('rmsg', 'এই ব্রাউজারে সরাসরি শেয়ার নেই। ডাউনলোড করে শেয়ার করুন।');
+  } catch (e) {}
+};
+
+/* ---------- সাবটাইটেল ---------- */
+let subs = [];
+function withSubs(Comp, list) {
+  if (!list.length) return Comp;
+  const total = list.reduce((x, y) => x + y.w, 0);
+  let acc = 0;
+  const seg = list.map(y => { const a = acc / total; acc += y.w; return { t: y.t, a, b: acc / total }; });
+  return function Wrapped(props) {
+    const f = Remotion.useCurrentFrame(), { durationInFrames, height } = Remotion.useVideoConfig();
+    const p = f / durationInFrames, c = seg.find(x => p >= x.a && p < x.b) || seg[seg.length - 1];
+    return React.createElement(Remotion.AbsoluteFill, null,
+      React.createElement(Comp, props),
+      React.createElement('div', { style: { position: 'absolute', left: '6%', right: '6%', bottom: Math.round(height * 0.08), textAlign: 'center' } },
+        React.createElement('span', { style: { display: 'inline-block', background: 'rgba(0,0,0,0.65)', color: '#fff', padding: '8px 16px', borderRadius: 12, fontSize: Math.round(height * 0.03), fontWeight: 700, lineHeight: 1.35 } }, c.t)));
+  };
+}
+$('subb').onclick = () => { const p = $('subp'); p.style.display = p.style.display === 'none' ? 'block' : 'none'; };
+$('suba').onclick = () => {
+  const raw = $('subt').value.trim();
+  if (!raw) { msg('smsg', 'আগে লেখা দিন।', 'e'); return; }
+  let parts = raw.split(/\n+/).map(x => x.trim()).filter(Boolean);
+  if (parts.length === 1) parts = raw.split(/(?<=[।.?!])\s+/).map(x => x.trim()).filter(Boolean);
+  subs = parts.map(t => ({ t, w: Math.max(1, t.length) }));
+  msg('smsg', '✓ ' + bn(subs.length) + 'টি ক্যাপশন চালু হয়েছে।', 'ok'); refresh();
+};
+$('subx').onclick = () => { subs = []; msg('smsg', 'সাবটাইটেল বন্ধ করা হয়েছে।'); refresh(); };
+
+boot();
+</script>
+</body>
+</html>
