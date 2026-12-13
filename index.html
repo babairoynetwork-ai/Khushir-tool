@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>SRT সাবটাইটেল · খুশির ঘর</title>
+<style>
+:root{--ink:#202124;--muted:#5f6368;--line:#dadce0;--green:#188038;--pale:#e6f4ea}
+*{box-sizing:border-box}body{margin:0;background:#f8faf8;color:var(--ink);font-family:system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif;line-height:1.5}
+header{background:white;border-bottom:1px solid var(--line);padding:14px 16px;font-weight:700}
+main{max-width:760px;margin:22px auto;padding:0 14px 36px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:1.25rem;margin:4px 0}p,.hint{color:var(--muted);font-size:.9rem}
+label{display:block;font-weight:600;margin:12px 0 6px}
+textarea,input{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;color:var(--ink)}
+textarea{min-height:190px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:var(--pale);color:#137333}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f3f4;padding:12px;border-radius:10px;min-height:90px;font-size:.82rem}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>🏡 খুশির ঘর　/　SRT সাবটাইটেল</header>
+<main>
+  <section class="card">
+    <h1>💬 ভয়েসওভার স্ক্রিপ্ট থেকে SRT</h1>
+    <p>প্রতিটি লাইনে একটি ক্যাপশন লিখুন। চাইলে একটানা লেখা পেস্ট করুন—লাইন/বাক্য ধরে সাবটাইটেল তৈরি হবে। সময়গুলো স্বয়ংক্রিয়ভাবে সমান ভাগে বসবে; পরে প্রয়োজন হলে SRT ফাইলে সম্পাদনা করতে পারবেন।</p>
+    <label for="script">আপনার স্ক্রিপ্ট</label>
+    <textarea id="script" placeholder="এখানে ভয়েসওভার স্ক্রিপ্ট লিখুন...&#10;প্রতিটি লাইনে একটি ক্যাপশন দিন।"></textarea>
+    <div class="row">
+      <div><label for="start">শুরুর সময় (সেকেন্ড)</label><input id="start" type="number" min="0" step="0.1" value="0"></div>
+      <div><label for="duration">প্রতি ক্যাপশনের সময় (সেকেন্ড)</label><input id="duration" type="number" min="0.5" step="0.5" value="3"></div>
+    </div>
+    <div class="row">
+      <div><label for="gap">ক্যাপশনের মাঝের বিরতি (সেকেন্ড)</label><input id="gap" type="number" min="0" step="0.1" value="0"></div>
+      <div><label for="maxchars">প্রতি লাইনে সর্বোচ্চ অক্ষর</label><input id="maxchars" type="number" min="10" step="1" value="42"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="make">SRT তৈরি করুন</button>
+      <button class="secondary" id="clear">মুছে ফেলুন</button>
+    </div>
+    <p class="hint">নোট: এটি স্ক্রিপ্ট থেকে আনুমানিক সময় তৈরি করে, অডিও শুনে শব্দের সঙ্গে মিলিয়ে timestamp বসায় না।</p>
+  </section>
+  <section class="card">
+    <label for="output">তৈরি হওয়া SRT</label>
+    <pre id="output">এখানে SRT দেখা যাবে...</pre>
+    <div class="actions">
+      <button class="primary" id="download" disabled>⬇ SRT ডাউনলোড</button>
+      <button class="secondary" id="copy" disabled>কপি করুন</button>
+    </div>
+    <p id="status" class="hint" aria-live="polite"></p>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let result='';
+function stamp(sec){
+  sec=Math.max(0,Math.round(sec*1000));
+  const h=Math.floor(sec/3600000);sec%=3600000;
+  const m=Math.floor(sec/60000);sec%=60000;
+  const s=Math.floor(sec/1000);const ms=sec%1000;
+  return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')+','+String(ms).padStart(3,'0');
+}
+function wrapText(text,limit){
+  const words=text.trim().split(/\s+/);const lines=[];let line='';
+  for(const word of words){
+    if(!line){line=word;continue}
+    if((line+' '+word).length<=limit) line+=' '+word;
+    else {lines.push(line);line=word}
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+$('make').onclick=()=>{
+  const raw=$('script').value.trim();
+  if(!raw){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
+  const limit=Math.max(10,Number($('maxchars').value)||42);
+  const captions=raw.split(/\n+|(?<=[.!?।])\s+/).map(x=>x.trim()).filter(Boolean).flatMap(x=>wrapText(x,limit));
+  const start=Math.max(0,Number($('start').value)||0);
+  const duration=Math.max(.5,Number($('duration').value)||3);
+  const gap=Math.max(0,Number($('gap').value)||0);
+  result=captions.map((line,i)=>{
+    const a=start+i*(duration+gap),b=a+duration;
+    return (i+1)+'\n'+stamp(a)+' --> '+stamp(b)+'\n'+line;
+  }).join('\n\n')+'\n';
+  $('output').textContent=result;
+  $('download').disabled=false;$('copy').disabled=false;
+  $('status').textContent=captions.length+'টি subtitle cue তৈরি হয়েছে।';
+};
+$('download').onclick=()=>{
+  const blob=new Blob([result],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='khushir-ghar-subtitles.srt';a.click();URL.revokeObjectURL(url);
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(result);$('status').textContent='SRT কপি হয়েছে।'}catch(e){$('status').textContent='কপি করা যায়নি—আউটপুটটি হাতে কপি করুন।'}};
+$('clear').onclick=()=>{$('script').value='';$('output').textContent='এখানে SRT দেখা যাবে...';$('status').textContent='';result='';$('download').disabled=true;$('copy').disabled=true};
+</script>
+</body>
+</html>
