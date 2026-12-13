@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>স্ক্রিপ্ট রাইটার · খুশির ঘর</title>
+<style>
+:root{--ink:#202124;--muted:#5f6368;--line:#dadce0;--green:#188038;--pale:#e6f4ea}
+*{box-sizing:border-box}body{margin:0;background:#f8faf8;color:var(--ink);font-family:system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif;line-height:1.6}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;font-weight:700;font-size:.95rem}
+main{max-width:600px;margin:14px auto;padding:0 14px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
+h2{font-size:1rem;margin:0 0 8px}
+.num{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:.75rem;align-items:center;justify-content:center;margin-right:6px}
+label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff;color:var(--ink)}
+textarea{min-height:76px;resize:vertical}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:.82rem;background:#fff;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--pale);border-color:var(--green);color:#137333;font-weight:700}
+.hook{border:1px dashed var(--green);background:#f3fbf5;border-radius:12px;padding:10px;margin:8px 0;font-size:.92rem;cursor:pointer;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
+.hook.sel{border-style:solid;background:#e6f4ea}
+.hook small{display:block;color:#137333;font-weight:700;font-size:.72rem}
+.hook .re{border:0;background:transparent;font-size:1.1rem;padding:2px 6px;cursor:pointer}
+button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer}
+.p{background:var(--green);color:#fff}.s{background:var(--pale);color:#137333}
+button:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.meter{height:8px;background:#eee;border-radius:9px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+.meter.over i{background:#d93025}
+.hint{font-size:.78rem;color:var(--muted);margin:4px 0 0}
+</style>
+</head>
+<body>
+<header><a href="index.html" style="text-decoration:none;color:inherit">← 🏡 খুশির ঘর</a>　/　✍️ স্ক্রিপ্ট রাইটার</header>
+<main>
+
+<div class="card"><h2><span class="num">১</span>টপিক ও দৈর্ঘ্য</h2>
+  <label for="topic">ভিডিওর টপিক</label>
+  <input id="topic" placeholder="যেমন: সাইকেলের ইতিহাস">
+  <label>ভিডিওর দৈর্ঘ্য</label>
+  <div class="chips" id="lens">
+    <span class="chip" data-s="30">৩০ সেকেন্ড</span>
+    <span class="chip on" data-s="60">১ মিনিট</span>
+    <span class="chip" data-s="120">২ মিনিট</span>
+    <span class="chip" data-s="180">৩ মিনিট</span>
+  </div>
+</div>
+
+<div class="card"><h2><span class="num">২</span>হুক লাইন বাছুন</h2>
+  <p class="hint" style="margin:0 0 6px">আগে টপিক লিখুন। প্রতিটি কার্ডে চাপলে হুক নিচের স্ক্রিপ্টে বসবে, 🔄 চাপলে একই ধরনের অন্য লাইন আসবে।</p>
+  <div id="hooks"></div>
+</div>
+
+<div class="card"><h2><span class="num">৩</span>স্ক্রিপ্ট সাজান</h2>
+  <label for="hook">🎣 হুক (শুরু)</label>
+  <textarea id="hook" placeholder="উপরে থেকে হুক বাছুন বা নিজে লিখুন"></textarea>
+  <label>📌 মূল অংশ (পয়েন্ট ধরে লিখুন)</label>
+  <div id="points"></div>
+  <button class="s" id="addp" style="margin-top:6px;width:100%">+ আরেকটা পয়েন্ট</button>
+  <label for="end">🔚 শেষ (কল-টু-অ্যাকশন)</label>
+  <textarea id="end" placeholder="ভিডিও ভালো লাগলে ফলো করো..."></textarea>
+  <div class="meter" id="meter"><i></i></div>
+  <p class="hint" id="meterTxt"></p>
+</div>
+
+<div class="card"><h2><span class="num">৪</span>এরপর কী করবেন</h2>
+  <div class="row">
+    <button class="p" id="toSrt">💬 SRT টুলে পাঠান</button>
+    <button class="s" id="copy">কপি করুন</button>
+    <button class="s" id="save">⬇ ফাইল সেভ</button>
+  </div>
+  <p class="hint" id="status" aria-live="polite"></p>
+</div>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let target=60;
+
+/* ===== হুক টেমপ্লেট ({t} = টপিক) ===== */
+const H={
+ 'চমকপ্রদ তথ্য':[
+  '{t} নিয়ে তুমি যা জানো, তার প্রায় সবটাই ভুল!',
+  '{t} সম্পর্কে এই তথ্যটা জানলে তুমি অবাক হয়ে যাবে।',
+  'মাত্র ১টা তথ্য, আর {t} নিয়ে তোমার ধারণা পুরো বদলে যাবে।',
+  '{t}-এর পেছনের সত্যিটা কেউ তোমাকে বলেনি।'],
+ 'রহস্য':[
+  '{t}-এর পেছনে লুকিয়ে আছে এক অদ্ভুত রহস্য, যা আজও অনেকে জানে না…',
+  'একটা ছোট ঘটনা থেকেই শুরু হয়েছিল {t}, আর তারপর যা ঘটল…',
+  '{t} নিয়ে একটা প্রশ্নের উত্তর আজও কেউ দিতে পারেনি।',
+  'শেষ পর্যন্ত দেখো, কারণ {t}-এর আসল গল্পটা শেষে আছে।'],
+ 'বিতর্কিত দাবি':[
+  '{t}-এর আসল কৃতিত্ব যার প্রাপ্য, তাকে কেউ মনে রাখেনি।',
+  '{t} নিয়ে সবাই যা বলে, সেটা আসলে সত্যি নয়।',
+  '{t} নিয়ে আমাদের যা শেখানো হয়েছে, তার অর্ধেকই ভুল।',
+  '{t} ভালো না খারাপ? উত্তরটা শুনলে তুমি একমত নাও হতে পারো।']
+};
+const idx={};Object.keys(H).forEach(k=>idx[k]=0);
+let selType=null;
+
+function topic(){return $('topic').value.trim()||'এই বিষয়'}
+function renderHooks(){
+  const box=$('hooks');box.innerHTML='';
+  Object.keys(H).forEach(type=>{
+    const line=H[type][idx[type]%H[type].length].replace(/\{t\}/g,topic());
+    const d=document.createElement('div');d.className='hook'+(selType===type?' sel':'');
+    d.innerHTML='<div><small></small><span></span></div><button class="re" title="অন্য লাইন">🔄</button>';
+    d.querySelector('small').textContent=type;
+    d.querySelector('span').textContent=line;
+    d.onclick=()=>{selType=type;$('hook').value=line;renderHooks();update()};
+    d.querySelector('.re').onclick=e=>{e.stopPropagation();idx[type]++;renderHooks()};
+    box.appendChild(d);
+  });
+}
+$('topic').oninput=renderHooks;
+
+/* ===== দৈর্ঘ্য ===== */
+$('lens').onclick=e=>{
+  const c=e.target.closest('.chip');if(!c)return;
+  [...$('lens').children].forEach(x=>x.classList.remove('on'));c.classList.add('on');
+  target=Number(c.dataset.s);update();
+};
+
+/* ===== মূল অংশ ===== */
+function addPoint(v){
+  const t=document.createElement('textarea');
+  t.className='pt';t.style.marginTop='6px';
+  t.placeholder='পয়েন্ট '+($('points').children.length+1)+'...';t.value=v||'';
+  t.oninput=update;$('points').appendChild(t);
+}
+$('addp').onclick=()=>addPoint();
+addPoint();addPoint();
+
+/* ===== পুরো স্ক্রিপ্ট ও মিটার ===== */
+function fullScript(){
+  const parts=[$('hook').value,...[...document.querySelectorAll('.pt')].map(x=>x.value),$('end').value]
+    .map(s=>s.trim()).filter(Boolean);
+  return parts.join('\n');
+}
+function update(){
+  const s=fullScript();
+  const chars=s.replace(/\s/g,'').length;
+  const est=Math.round(chars/13);
+  const pct=Math.min(100,Math.round(est/target*100));
+  $('meter').classList.toggle('over',est>target);
+  $('meter').firstElementChild.style.width=pct+'%';
+  $('meterTxt').textContent='আনুমানিক '+est+' সেকেন্ড / লক্ষ্য '+target+' সেকেন্ড'+(est>target?' — একটু বড় হয়ে গেছে':'');
+}
+['hook','end'].forEach(i=>$(i).oninput=update);
+
+/* ===== SRT টুলে পাঠানো / কপি / সেভ ===== */
+$('toSrt').onclick=()=>{
+  const s=fullScript();
+  if(!s){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
+  try{localStorage.setItem('kg_script',s);localStorage.setItem('kg_target',String(target))}catch(e){}
+  location.href='srt.html';
+};
+$('copy').onclick=async()=>{
+  const s=fullScript();if(!s){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
+  try{
+    if(!navigator.clipboard)throw 0;await navigator.clipboard.writeText(s);
+  }catch(e){
+    const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';
+    document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}
+    t.remove();if(!ok){$('status').textContent='কপি করা যায়নি।';return}
+  }
+  $('status').textContent='স্ক্রিপ্ট কপি হয়েছে ✅';
+};
+$('save').onclick=()=>{
+  const s=fullScript();if(!s){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
+  if(window.AndroidBridge){$('status').textContent=AndroidBridge.saveFile('khushir-ghar-script.txt',s);return}
+  const b=new Blob([s],{type:'text/plain;charset=utf-8'});const u=URL.createObjectURL(b);
+  const a=document.createElement('a');a.href=u;a.download='khushir-ghar-script.txt';
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+};
+
+renderHooks();update();
+</script>
+</body>
+</html>
