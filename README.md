@@ -1,30 +1,7 @@
-# Khushir Ghar — Android GitHub Project
+# Khushir Ghar — Android + Web (flat layout)
 
-এই project GitHub-এ upload করলে GitHub Actions একটি debug APK তৈরি করবে।
+সব ফাইল repo root-এ। শুধু একটা ফাইল `.github/workflows/build-apk.yml` হাতে তৈরি করতে হবে।
+Workflow নিজেই ফাইলগুলো Android project-এর ফোল্ডারে সাজিয়ে APK বানায়।
 
-## এই ZIP-এ যা প্রস্তুত আছে
-- Khushir Ghar homepage
-- `srt/` — কাজ করা local SRT generator (স্ক্রিপ্ট থেকে আনুমানিক timestamp)
-- `video-maker/` — তোমার আগে থেকে চালু থাকা online Motion Video Maker-এ যাওয়ার bridge page
-- Android app source + GitHub Actions APK workflow
-
-## গুরুত্বপূর্ণ সীমাবদ্ধতা
-- Motion Video Maker-এর live page এখানে চালু URL হিসেবে যুক্ত: `https://rechargeonlyin-maker.github.io/video-maker/`। এর পূর্ণ source code ZIP-এ অন্তর্ভুক্ত নয়; তাই ভিডিও মেকার ব্যবহার করতে ইন্টারনেট লাগবে।
-- SRT tool এই project-এ localভাবে কাজ করে। এটি script lines থেকে সমান সময়ের cue বানায়; অডিও শুনে স্বয়ংক্রিয় speech recognition/timestamp করে না।
-- Google Flow shortcut Chrome/বাহ্যিক browser-এ খোলে, যাতে Google account sign-in নিরাপদ browser surface-এ হয়।
-- এই ZIP-এর APK workflow build configuration; এই পরিবেশে APK build চালিয়ে পরীক্ষা করা হয়নি।
-
-## GitHub-এ upload
-1. GitHub-এ repository খুলুন বা নতুন repository তৈরি করুন।
-2. ZIP extract করুন।
-3. Extract করা project-এর ভেতরের সব file/folder repository root-এ upload করুন (ZIP-টি শুধু ZIP হিসেবে upload করবেন না)।
-4. Commit changes করুন।
-5. Repository → Actions খুলুন এবং workflow সফল হওয়া পর্যন্ত অপেক্ষা করুন।
-6. সফল workflow run খুলে Artifacts থেকে `Khushir-Ghar-debug-APK` download করুন।
-7. ZIP extract করে `app-debug.apk` ইনস্টল করুন।
-
-## ডেস্কটপে
-repo root-এর `index.html` (বা `app/src/main/assets/site/index.html`) ব্রাউজারে খুললেই সব চলে। GitHub Pages চালু করলে (Settings → Pages → main / root) অনলাইনেও খুলবে।
-
-## Web version
-এই Android project তোমার GitHub Pages website-কে replace করে না। Website আগের মতোই আলাদা করে browser-এ চলবে।
+- ডেস্কটপ/ওয়েব: `index.html` (GitHub Pages-এও চলে)
+- APK: Actions → সফল run → Artifacts → `Khushir-Ghar-debug-APK`

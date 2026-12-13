@@ -4,21 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>মোশন ভিডিও মেকার · খুশির ঘর</title>
+<title>খুশির ঘর · টুলস</title>
 <style>
-body{font-family:system-ui,'Noto Sans Bengali',sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;background:#f7faf7;color:#202124;padding:24px;box-sizing:border-box}
-main{max-width:420px;background:white;border:1px solid #dce7df;border-radius:20px;padding:26px;text-align:center;box-shadow:0 8px 30px #183b2410}
-button{border:0;border-radius:12px;padding:13px 20px;background:#188038;color:white;font-size:16px;font-weight:700}
-p{color:#5f6368;line-height:1.6}
+:root{--ink:#202124;--mute:#5f6368;--line:#dadce0;--card:#f8f9fa;--g:#81c995;--gl:#e6f4ea}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+.top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
+.bar{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:11px;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.nm{font-size:1.2rem;font-weight:700;line-height:1.2}
+.tg{font-size:.76rem;color:var(--mute)}
+.sb{flex:1;min-width:220px;background:#f1f3f4;border:0;border-radius:99px;padding:10px 16px;font:inherit;font-size:.9rem;color:var(--ink)}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:1.2rem;text-align:center;margin:4px 0 2px}
+.sub{text-align:center;color:var(--mute);font-size:.85rem;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:800px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
+.tile{display:block;text-align:center;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 10px}
+a.tile:hover,a.tile:active{border-color:var(--g);background:#f1faf3}
+.ic{width:54px;height:54px;border-radius:50%;background:var(--gl);display:inline-flex;align-items:center;justify-content:center;font-size:26px}
+.tn{font-weight:600;font-size:.9rem;margin-top:8px}
+.td{font-size:.74rem;color:var(--mute);margin-top:2px}
+.tile.soon{opacity:.6;border-style:dashed}
+.soon .td{color:#137333}
+.none{display:none;text-align:center;color:var(--mute);margin-top:24px}
+.foot{text-align:center;font-size:.74rem;color:var(--mute);margin-top:28px}
 </style>
 </head>
 <body>
+<div class="top"><div class="bar">
+  <div class="logo">🏡</div>
+  <div><div class="nm">খুশির ঘর</div><div class="tg">একটু খুশি, একটু সহজ, সব টুল একসাথে</div></div>
+  <input class="sb" id="q" type="search" placeholder="🔍 টুল খুঁজুন…" autocomplete="off">
+</div></div>
+
 <main>
-<p style="margin:0 0 8px"><a href="../index.html" style="color:#188038;text-decoration:none">← খুশির ঘর</a></p>
-<div style="font-size:42px">🎬</div>
-<h2>মোশন ভিডিও মেকার</h2>
-<p>তোমার অনলাইন Remotion Video Maker খুলতে নিচের বাটনে চাপ দাও। এটি ইন্টারনেট লাগে এবং ফোনে ফোনের ব্রাউজারে (Chrome) খুলবে, যাতে ভিডিও রেন্ডার ও MP4 ডাউনলোড ঠিকমতো চলে।</p>
-<button onclick="window.location.href='https://rechargeonlyin-maker.github.io/video-maker/'">ভিডিও মেকার খুলুন</button>
+  <h1>আপনার সব টুল এক জায়গায়</h1>
+  <div class="sub">যেকোনো টুলে চাপ দিন</div>
+
+  <!-- নতুন টুল জোড়ার নিয়ম: নিচের যেকোনো একটা <a class="tile"> ব্লক কপি করে নাম, আইকন, বিবরণ আর href বদলে দিন। -->
+  <div class="grid" id="grid">
+    <a class="tile" href="video-maker.html"><div class="ic">🎬</div><div class="tn">মোশন ভিডিও মেকার</div><div class="td">কোড থেকে MP4 ভিডিও</div></a>
+    <a class="tile" href="srt.html"><div class="ic">💬</div><div class="tn">SRT সাবটাইটেল</div><div class="td">ভয়েসওভার স্ক্রিপ্ট থেকে SRT</div></a>
+    <a class="tile" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer"><div class="ic">✨</div><div class="tn">AI Image Studio</div><div class="td">Google Flow-এ ছবি ও ভিডিও তৈরি</div></a>
+    <div class="tile soon"><div class="ic">👤</div><div class="tn">চরিত্র পরিচয় সেটআপ</div><div class="td">শীঘ্রই আসছে</div></div>
+    <div class="tile soon"><div class="ic">🔒</div><div class="tn">স্টোরি লক চেকার</div><div class="td">শীঘ্রই আসছে</div></div>
+  </div>
+  <div class="none" id="none">কোনো টুল পাওয়া যায়নি।</div>
+
+  <div class="foot">সব টুল আপনার ব্রাউজারেই চলে, আপনার ফাইল বা লেখা কোনো সার্ভারে যায় না।</div>
 </main>
+
+<script>
+const q = document.getElementById('q'), tiles = [...document.querySelectorAll('.tile')], none = document.getElementById('none');
+q.addEventListener('input', () => {
+  const k = q.value.trim().toLowerCase();
+  let n = 0;
+  tiles.forEach(t => { const ok = !k || t.textContent.toLowerCase().includes(k); t.style.display = ok ? '' : 'none'; if (ok) n++; });
+  none.style.display = n ? 'none' : 'block';
+});
+</script>
 </body>
 </html>
