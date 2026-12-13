@@ -7,19 +7,21 @@
 <title>SRT সাবটাইটেল · খুশির ঘর</title>
 <style>
 :root{--ink:#202124;--muted:#5f6368;--line:#dadce0;--green:#188038;--pale:#e6f4ea}
-*{box-sizing:border-box}body{margin:0;background:#f8faf8;color:var(--ink);font-family:system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif;line-height:1.5}
-header{background:white;border-bottom:1px solid var(--line);padding:14px 16px;font-weight:700}
-main{max-width:760px;margin:22px auto;padding:0 14px 36px}
-.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
-h1{font-size:1.25rem;margin:4px 0}p,.hint{color:var(--muted);font-size:.9rem}
-label{display:block;font-weight:600;margin:12px 0 6px}
-textarea,input{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;color:var(--ink)}
-textarea{min-height:190px;resize:vertical}
+*{box-sizing:border-box}body{margin:0;background:#f8faf8;color:var(--ink);font-family:system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif;line-height:1.6}
+header{background:white;border-bottom:1px solid var(--line);padding:10px 14px;font-weight:700;font-size:.95rem}
+main{max-width:760px;margin:16px auto;padding:0 14px 36px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+h1{font-size:1.1rem;margin:2px 0 6px}p,.hint{color:var(--muted);font-size:.85rem;margin:6px 0}
+label{display:block;font-weight:600;margin:12px 0 6px;font-size:.9rem}
+textarea,input{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:10px;background:white;color:var(--ink)}
+textarea{min-height:170px;resize:vertical}
+#output{min-height:200px;font-family:ui-monospace,monospace;font-size:.8rem}
 .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
 .primary{background:var(--green);color:white}.secondary{background:var(--pale);color:#137333}
+button:disabled{opacity:.45}
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f3f4;padding:12px;border-radius:10px;min-height:90px;font-size:.82rem}
+.ok{color:#137333}
 @media(max-width:520px){.row{grid-template-columns:1fr}}
 </style>
 </head>
@@ -27,27 +29,33 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f3f4;padding:12px;
 <header><a href="index.html" style="text-decoration:none;color:inherit">← 🏡 খুশির ঘর</a>　/　SRT সাবটাইটেল</header>
 <main>
   <section class="card">
-    <h1>💬 ভয়েসওভার স্ক্রিপ্ট থেকে SRT</h1>
-    <p>প্রতিটি লাইনে একটি ক্যাপশন লিখুন। চাইলে একটানা লেখা পেস্ট করুন—লাইন/বাক্য ধরে সাবটাইটেল তৈরি হবে। সময়গুলো স্বয়ংক্রিয়ভাবে সমান ভাগে বসবে; পরে প্রয়োজন হলে SRT ফাইলে সম্পাদনা করতে পারবেন।</p>
+    <h1>💬 ভয়েসওভার স্ক্রিপ্ট থেকে SRT</h1>
+    <p>স্ক্রিপ্ট দিন, সাথে ভয়েসওভার অডিও দিন। অডিওর মোট সময় অনুযায়ী প্রতিটি ক্যাপশনের সময় লেখার দৈর্ঘ্য ধরে ভাগ হবে (লম্বা লাইনে বেশি সময়, ছোট লাইনে কম)।</p>
     <label for="script">আপনার স্ক্রিপ্ট</label>
-    <textarea id="script" placeholder="এখানে ভয়েসওভার স্ক্রিপ্ট লিখুন...&#10;প্রতিটি লাইনে একটি ক্যাপশন দিন।"></textarea>
+    <textarea id="script" placeholder="এখানে ভয়েসওভার স্ক্রিপ্ট লিখুন বা পেস্ট করুন..."></textarea>
+
+    <label for="audio">ভয়েসওভার অডিও (ঐচ্ছিক — সময় মাপার জন্য)</label>
+    <input id="audio" type="file" accept="audio/*,video/*">
+    <p id="audioInfo" class="hint"></p>
+
     <div class="row">
-      <div><label for="start">শুরুর সময় (সেকেন্ড)</label><input id="start" type="number" min="0" step="0.1" value="0"></div>
-      <div><label for="duration">প্রতি ক্যাপশনের সময় (সেকেন্ড)</label><input id="duration" type="number" min="0.5" step="0.5" value="3"></div>
+      <div><label for="total">মোট সময় (সেকেন্ড) — অডিও না দিলে লিখুন</label><input id="total" type="number" min="1" step="0.1" placeholder="যেমন 45"></div>
+      <div><label for="start">শুরুর সময় (সেকেন্ড)</label><input id="start" type="number" min="0" step="0.1" value="0"></div>
     </div>
     <div class="row">
-      <div><label for="gap">ক্যাপশনের মাঝের বিরতি (সেকেন্ড)</label><input id="gap" type="number" min="0" step="0.1" value="0"></div>
-      <div><label for="maxchars">প্রতি লাইনে সর্বোচ্চ অক্ষর</label><input id="maxchars" type="number" min="10" step="1" value="42"></div>
+      <div><label for="maxchars">প্রতি ক্যাপশনে সর্বোচ্চ অক্ষর</label><input id="maxchars" type="number" min="8" step="1" value="32"></div>
+      <div><label for="lines">প্রতি ক্যাপশনে লাইন</label><input id="lines" type="number" min="1" max="3" step="1" value="1"></div>
     </div>
     <div class="actions">
       <button class="primary" id="make">SRT তৈরি করুন</button>
       <button class="secondary" id="clear">মুছে ফেলুন</button>
     </div>
-    <p class="hint">নোট: এটি স্ক্রিপ্ট থেকে আনুমানিক সময় তৈরি করে, অডিও শুনে শব্দের সঙ্গে মিলিয়ে timestamp বসায় না।</p>
+    <p class="hint">মোট সময় না দিলে প্রতি ১৩ অক্ষরে ১ সেকেন্ড ধরে আনুমানিক সময় বসবে। এটা অডিও শুনে শব্দ মেলায় না, তাই দরকারে নিচের বক্সে হাতে ঠিক করে নিন।</p>
   </section>
+
   <section class="card">
-    <label for="output">তৈরি হওয়া SRT</label>
-    <pre id="output">এখানে SRT দেখা যাবে...</pre>
+    <label for="output">তৈরি হওয়া SRT (এখানে হাতেও এডিট করা যাবে)</label>
+    <textarea id="output" placeholder="এখানে SRT দেখা যাবে..."></textarea>
     <div class="actions">
       <button class="primary" id="download" disabled>⬇ SRT ডাউনলোড</button>
       <button class="secondary" id="copy" disabled>কপি করুন</button>
@@ -57,64 +65,110 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f3f4;padding:12px;
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let result='';
+let audioDur=0;
+
+$('audio').onchange=e=>{
+  const f=e.target.files[0];audioDur=0;
+  if(!f){$('audioInfo').textContent='';return}
+  const url=URL.createObjectURL(f);
+  const a=document.createElement('audio');a.preload='metadata';a.src=url;
+  a.onloadedmetadata=()=>{
+    audioDur=isFinite(a.duration)?a.duration:0;
+    $('audioInfo').textContent=audioDur?('অডিওর সময়: '+audioDur.toFixed(1)+' সেকেন্ড ✅'):'সময় পড়া যায়নি, মোট সময় হাতে লিখুন।';
+    if(audioDur)$('total').value=audioDur.toFixed(1);
+    URL.revokeObjectURL(url);
+  };
+  a.onerror=()=>{$('audioInfo').textContent='এই ফাইলের সময় পড়া যায়নি, মোট সময় হাতে লিখুন।';URL.revokeObjectURL(url)};
+};
+
 function stamp(sec){
-  sec=Math.max(0,Math.round(sec*1000));
-  const h=Math.floor(sec/3600000);sec%=3600000;
-  const m=Math.floor(sec/60000);sec%=60000;
-  const s=Math.floor(sec/1000);const ms=sec%1000;
+  let ms=Math.max(0,Math.round(sec*1000));
+  const h=Math.floor(ms/3600000);ms%=3600000;
+  const m=Math.floor(ms/60000);ms%=60000;
+  const s=Math.floor(ms/1000);ms%=1000;
   return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')+','+String(ms).padStart(3,'0');
 }
-function wrapText(text,limit){
-  const words=text.trim().split(/\s+/);const lines=[];let line='';
-  for(const word of words){
-    if(!line){line=word;continue}
-    if((line+' '+word).length<=limit) line+=' '+word;
-    else {lines.push(line);line=word}
+
+// শব্দ ভেঙে ছোট টুকরো (প্রতি টুকরো max অক্ষর)
+function chunkWords(text,max){
+  const words=text.trim().split(/\s+/).filter(Boolean);
+  const out=[];let cur='';
+  for(const w of words){
+    if(!cur){cur=w;continue}
+    if((cur+' '+w).length<=max)cur+=' '+w;else{out.push(cur);cur=w}
   }
-  if(line)lines.push(line);
-  return lines;
+  if(cur)out.push(cur);
+  return out;
 }
+
+// টুকরোগুলো একটা ক্যাপশনে ১-৩ লাইন করে জুড়ে দেয়
+function buildCaptions(raw,max,linesPer){
+  const segs=raw.split(/\n+|(?<=[.!?।])\s+/).map(x=>x.trim()).filter(Boolean);
+  const caps=[];
+  for(const seg of segs){
+    const parts=chunkWords(seg,max);
+    for(let i=0;i<parts.length;i+=linesPer){
+      caps.push(parts.slice(i,i+linesPer));
+    }
+  }
+  return caps;
+}
+
 $('make').onclick=()=>{
   const raw=$('script').value.trim();
   if(!raw){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
-  const limit=Math.max(10,Number($('maxchars').value)||42);
-  const captions=raw.split(/\n+|(?<=[.!?।])\s+/).map(x=>x.trim()).filter(Boolean).flatMap(x=>wrapText(x,limit));
+  const max=Math.max(8,Number($('maxchars').value)||32);
+  const linesPer=Math.min(3,Math.max(1,Number($('lines').value)||1));
+  const caps=buildCaptions(raw,max,linesPer);
+  const weights=caps.map(c=>Math.max(1,c.join(' ').replace(/\s/g,'').length));
+  const sum=weights.reduce((a,b)=>a+b,0);
   const start=Math.max(0,Number($('start').value)||0);
-  const duration=Math.max(.5,Number($('duration').value)||3);
-  const gap=Math.max(0,Number($('gap').value)||0);
-  result=captions.map((line,i)=>{
-    const a=start+i*(duration+gap),b=a+duration;
-    return (i+1)+'\n'+stamp(a)+' --> '+stamp(b)+'\n'+line;
+  let total=Number($('total').value)||0;
+  const estimated=!total;
+  if(estimated) total=Math.max(1,sum/13*1.0); // ~13 অক্ষর/সেকেন্ড
+  const usable=total; // শুরুর অফসেট আলাদা, মোট সময় = ভয়েসওভারের দৈর্ঘ্য
+  let t=start;
+  const out=caps.map((c,i)=>{
+    const d=usable*weights[i]/sum;
+    const a=t,b=t+d;t=b;
+    return (i+1)+'\n'+stamp(a)+' --> '+stamp(b)+'\n'+c.join('\n');
   }).join('\n\n')+'\n';
-  $('output').textContent=result;
+  $('output').value=out;
   $('download').disabled=false;$('copy').disabled=false;
-  $('status').textContent=captions.length+'টি subtitle cue তৈরি হয়েছে।';
+  $('status').innerHTML='<span class="ok">'+caps.length+'টি ক্যাপশন তৈরি হয়েছে'+(estimated?' (আনুমানিক সময়)':'')+'। শেষ সময়: '+stamp(t)+'</span>';
 };
+
 $('download').onclick=()=>{
+  const text=$('output').value;
+  if(!text.trim())return;
   if(window.AndroidBridge){
-    $('status').textContent=window.AndroidBridge.saveFile('khushir-ghar-subtitles.srt',result);
+    $('status').textContent=AndroidBridge.saveFile('khushir-ghar-subtitles.srt',text);
     return;
   }
-  const blob=new Blob([result],{type:'text/plain;charset=utf-8'});
+  const blob=new Blob([text],{type:'text/plain;charset=utf-8'});
   const url=URL.createObjectURL(blob);const a=document.createElement('a');
   a.href=url;a.download='khushir-ghar-subtitles.srt';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
+
 $('copy').onclick=async()=>{
+  const text=$('output').value;
   try{
-    if(!navigator.clipboard) throw 0;
-    await navigator.clipboard.writeText(result);
+    if(!navigator.clipboard)throw 0;
+    await navigator.clipboard.writeText(text);
   }catch(e){
-    const t=document.createElement('textarea');t.value=result;t.style.cssText='position:fixed;opacity:0';
-    document.body.appendChild(t);t.select();
+    const o=$('output');o.focus();o.select();
     let ok=false;try{ok=document.execCommand('copy')}catch(_){}
-    t.remove();
-    if(!ok){$('status').textContent='কপি করা যায়নি—আউটপুটটি হাতে কপি করুন।';return}
+    if(!ok){$('status').textContent='কপি করা যায়নি—বক্সের লেখা হাতে কপি করুন।';return}
   }
   $('status').textContent='SRT কপি হয়েছে।';
 };
-$('clear').onclick=()=>{$('script').value='';$('output').textContent='এখানে SRT দেখা যাবে...';$('status').textContent='';result='';$('download').disabled=true;$('copy').disabled=true};
+
+$('clear').onclick=()=>{
+  $('script').value='';$('output').value='';$('status').textContent='';
+  $('audio').value='';$('audioInfo').textContent='';$('total').value='';audioDur=0;
+  $('download').disabled=true;$('copy').disabled=true;
+};
 </script>
 </body>
 </html>
