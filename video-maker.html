@@ -17,8 +17,13 @@ p{color:#5f6368;line-height:1.6}
 <p style="margin:0 0 8px"><a href="index.html" style="color:#188038;text-decoration:none">← খুশির ঘর</a></p>
 <div style="font-size:42px">🎬</div>
 <h2>মোশন ভিডিও মেকার</h2>
-<p>তোমার অনলাইন Remotion Video Maker খুলতে নিচের বাটনে চাপ দাও। এটি ইন্টারনেট লাগে এবং ফোনে ফোনের ব্রাউজারে (Chrome) খুলবে, যাতে ভিডিও রেন্ডার ও MP4 ডাউনলোড ঠিকমতো চলে।</p>
+<p>তোমার অনলাইন Remotion Video Maker খুলতে নিচের বাটনে চাপ দাও। এটি অ্যাপের ভেতরেই খুলবে। ইন্টারনেট লাগবে।</p>
 <button onclick="window.location.href='https://rechargeonlyin-maker.github.io/video-maker/'">ভিডিও মেকার খুলুন</button>
+<p style="margin:14px 0 0"><a href="#" id="ext" style="color:#188038;font-size:14px">অ্যাপে না চললে ব্রাউজারে খুলুন</a></p>
+<script>
+document.getElementById('ext').onclick=function(e){e.preventDefault();var u='https://rechargeonlyin-maker.github.io/video-maker/';
+if(window.AndroidBridge){AndroidBridge.openExternal(u)}else{window.open(u,'_blank')}};
+</script>
 </main>
 </body>
 </html>
