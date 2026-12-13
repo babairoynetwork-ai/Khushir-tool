@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>SRT সাবটাইটেল · খুশির ঘর</title>
+<style>
+:root{--ink:#202124;--mute:#5f6368;--line:#dadce0;--card:#f8f9fa;--g:#81c995;--gink:#0b3d1c;--err:#d93025;--ok:#137333;--code:#f1f3f4}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+main{max-width:600px;margin:0 auto;padding:14px 14px 40px}
+.nav{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.back{background:#f1f3f4;border-radius:99px;padding:6px 14px;font-size:.85rem;text-decoration:none;color:var(--ink)}
+.nav b{flex:1;text-align:right}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.ct{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px}
+.num{width:26px;height:26px;border-radius:50%;background:var(--g);color:var(--gink);font-size:.8rem;display:flex;align-items:center;justify-content:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:9px 12px;text-align:center}
+button.g{background:var(--g);color:var(--gink);border-color:var(--g);font-weight:600}
+.w{width:100%}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+textarea,input[type=text],input[type=number]{width:100%;font:inherit;font-size:.9rem;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;color:var(--ink)}
+#scr{height:190px;resize:vertical;background:var(--code);line-height:1.7}
+label{font-size:.75rem;color:var(--mute);display:block;margin-bottom:3px}
+.note{font-size:.8rem;color:var(--mute);margin-top:6px;min-height:1.1em}
+.note.e{color:var(--err)}.note.ok{color:var(--ok)}
+#wf{width:100%;height:60px;background:#fff;border:1px solid var(--line);border-radius:10px;display:none;margin-top:8px}
+.ai{display:none;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:.82rem}
+input[type=range]{width:100%;accent-color:#34a853}
+.row{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px}
+.row.f{background:#fef7e0;border-color:#fdd663}
+.rt{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--mute)}
+.rt input{width:118px;font:.78rem ui-monospace,Menlo,monospace;padding:4px 6px;border-radius:6px;background:#f1f3f4;border:1px solid var(--line)}
+.rt b{color:var(--ink)}
+.pl{margin-left:auto;background:var(--g);color:var(--gink);border:0;border-radius:99px;padding:3px 12px}
+.row textarea{margin-top:5px;height:46px;resize:vertical}
+.wn{font-size:.72rem;color:#594300;margin-top:3px}
+</style>
+</head>
+<body>
+<main>
+<div class="nav"><a class="back" href="../">← সব টুল</a><b>SRT সাবটাইটেল</b></div>
+
+<section class="card">
+  <div class="ct"><span class="num">১</span>স্ক্রিপ্ট</div>
+  <div class="r2" style="margin-bottom:8px"><button class="g" id="paste">📋 পেস্ট করুন</button><button id="clr">🗑️ মুছুন</button></div>
+  <textarea id="scr" spellcheck="false" placeholder="এখানে ভয়েসওভারের স্ক্রিপ্ট পেস্ট করুন। [pause], [whispers] এর মতো ট্যাগ সাবটাইটেলে আসবে না।"></textarea>
+  <div class="note" id="cnt"></div>
+</section>
+
+<section class="card">
+  <div class="ct"><span class="num">২</span>অডিও <span style="font-size:.75rem;color:var(--mute);font-weight:400">(থাকলে ভালো)</span></div>
+  <button class="w" id="aadd">🎵 অডিও যোগ করুন</button>
+  <input type="file" id="fa" accept="audio/*,video/*" hidden>
+  <div class="ai" id="ai"></div>
+  <canvas id="wf"></canvas>
+  <div class="note" id="amsg"></div>
+  <div style="margin-top:8px;font-size:.85rem">বিরতি ধরার সংবেদনশীলতা</div>
+  <div style="display:flex;gap:8px;align-items:center"><span class="note" style="margin:0">কম</span><input type="range" id="sens" min="5" max="95" value="55"><span class="note" style="margin:0">বেশি</span></div>
+  <div style="margin-top:10px"><label>অডিও না থাকলে মোট সময় (সেকেন্ড)</label><input type="number" id="tot" min="1" step="0.1" placeholder="যেমন ৬০"></div>
+</section>
+
+<section class="card">
+  <div class="ct"><span class="num">৩</span>সেটিংস</div>
+  <div class="r2">
+    <div><label>প্রতি লাইনে সর্বোচ্চ অক্ষর</label><input type="number" id="mc" value="42" min="10"></div>
+    <div><label>সর্বোচ্চ লাইন</label><input type="number" id="ml" value="2" min="1" max="4"></div>
+  </div>
+  <button class="g w" id="go" style="margin-top:10px;padding:12px;font-size:1rem">💬 SRT বানান</button>
+  <div class="note" id="gmsg"></div>
+</section>
+
+<section class="card" id="res" style="display:none">
+  <div class="ct"><span class="num">৪</span>ফলাফল</div>
+  <div id="rows"></div>
+  <div class="r2" style="margin-top:8px"><button class="g" id="dl">⬇️ SRT ডাউনলোড</button><button id="cp">📋 কপি করুন</button></div>
+</section>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+const msg = (id, s, c) => { const m = $(id); m.textContent = s || ''; m.className = 'note' + (c ? ' ' + c : ''); };
+const HOP = 0.02;
+let buf = null, env = null, gpk = 0, segs = [], rows = [], aurl = '', stopAt = 0;
+const aud = new Audio();
+aud.ontimeupdate = () => { if (stopAt && aud.currentTime >= stopAt) { aud.pause(); stopAt = 0; } };
+
+/* ---------- স্ক্রিপ্ট ---------- */
+function parseScript() {
+  const t = $('scr').value.replace(/\[[^\]]*\]/g, ' ').replace(/<[^>]*>/g, ' ');
+  const out = [];
+  t.split(/\n+/).forEach(line => {
+    line = line.replace(/\s+/g, ' ').trim();
+    if (!line) return;
+    line.split(/(?<=[।?!.])\s+/).forEach(p => { p = p.trim(); if (p && /[\p{L}\p{N}]/u.test(p)) out.push(p); });
+  });
+  return out;
+}
+function count() { const n = parseScript().length; msg('cnt', n ? bn(n) + 'টি বাক্য পাওয়া গেছে' : ''); try { localStorage.setItem('kg_srt_script', $('scr').value); } catch (e) {} }
+try { const s = localStorage.getItem('kg_srt_script'); if (s) $('scr').value = s; } catch (e) {}
+$('scr').oninput = count; count();
+$('paste').onclick = async () => { try { $('scr').value = await navigator.clipboard.readText(); count(); } catch (e) { msg('cnt', 'ক্লিপবোর্ড পড়া যায়নি, বক্সে নিজে পেস্ট করুন।', 'e'); } };
+$('clr').onclick = () => { $('scr').value = ''; count(); };
+
+/* ---------- অডিও ---------- */
+$('aadd').onclick = () => $('fa').click();
+$('fa').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  msg('amsg', 'অডিও পড়া হচ্ছে…');
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    buf = await ac.decodeAudioData(await f.arrayBuffer()); if (ac.close) ac.close();
+  } catch (er) { buf = null; msg('amsg', 'অডিও পড়া যায়নি। MP3 বা WAV দিয়ে দেখুন।', 'e'); return; }
+  if (aurl) URL.revokeObjectURL(aurl);
+  aurl = URL.createObjectURL(f); aud.src = aurl;
+  const d = buf.getChannelData(0), w = Math.floor(buf.sampleRate * HOP), n = Math.floor(d.length / w);
+  env = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (let j = i * w; j < (i + 1) * w; j++) s += d[j] * d[j]; env[i] = Math.sqrt(s / w); }
+  const srt = Float32Array.from(env).sort(); gpk = srt[Math.floor(srt.length * 0.98)] || 1e-6;
+  $('ai').style.display = 'block'; $('ai').textContent = f.name + ' · ' + bn(buf.duration.toFixed(1)) + ' সেকেন্ড';
+  e.target.value = ''; detect();
+};
+function detect() {
+  if (!env) return;
+  const s = +$('sens').value / 100, thr = gpk * (0.02 + s * 0.12), minSil = Math.round((0.5 - s * 0.35) / HOP);
+  segs = []; let st = -1, q = 0;
+  for (let i = 0; i < env.length; i++) {
+    if (env[i] > thr) { if (st < 0) st = i; q = 0; }
+    else if (st >= 0) { q++; if (q >= minSil) { segs.push({ s: st * HOP, e: (i - q + 1) * HOP }); st = -1; q = 0; } }
+  }
+  if (st >= 0) segs.push({ s: st * HOP, e: (env.length - q) * HOP });
+  segs = segs.filter(x => x.e - x.s > 0.15);
+  draw(); msg('amsg', bn(Math.max(0, segs.length - 1)) + 'টি বিরতি পাওয়া গেছে');
+}
+function draw() {
+  const c = $('wf'); c.style.display = 'block';
+  const w = c.width = c.clientWidth * 2, h = c.height = 120, x = c.getContext('2d');
+  x.clearRect(0, 0, w, h); x.fillStyle = '#81c995';
+  for (let px = 0; px < w; px += 2) {
+    const a = Math.floor(px / w * env.length), b = Math.max(a + 1, Math.floor((px + 2) / w * env.length));
+    let m = 0; for (let k = a; k < b; k++) if (env[k] > m) m = env[k];
+    const hh = Math.max(2, Math.min(h, m / gpk * h)); x.fillRect(px, (h - hh) / 2, 1.6, hh);
+  }
+  x.fillStyle = 'rgba(253,214,99,.6)';
+  for (let i = 0; i < segs.length - 1; i++) { const a = segs[i].e / buf.duration * w, b = segs[i + 1].s / buf.duration * w; x.fillRect(a, 0, Math.max(2, b - a), h); }
+}
+$('sens').oninput = detect;
+
+/* ---------- সময় ---------- */
+const fmt = t => { const ms = Math.round(Math.max(0, t) * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, s = Math.floor(ms / 1000) % 60, r = ms % 1000; return [h, m, s].map(v => String(v).padStart(2, '0')).join(':') + ',' + String(r).padStart(3, '0'); };
+const parse = s => { const m = s.trim().match(/^(\d+):(\d{1,2}):(\d{1,2})[,.](\d{1,3})$/); return m ? (+m[1] * 3600 + +m[2] * 60 + +m[3] + +m[4].padEnd(3, '0') / 1000) : NaN; };
+function wrap(t, mc) { const L = []; let c = ''; t.split(' ').forEach(w => { if (c && (c + ' ' + w).length > mc) { L.push(c); c = w; } else c = c ? c + ' ' + w : w; }); if (c) L.push(c); return L; }
+
+/* ---------- SRT তৈরি ---------- */
+$('go').onclick = () => {
+  const cues = parseScript();
+  if (!cues.length) { msg('gmsg', 'আগে স্ক্রিপ্ট দিন।', 'e'); return; }
+  const W = cues.map(c => Math.max(1, c.replace(/\s/g, '').length)), Wt = W.reduce((a, b) => a + b, 0);
+  let times;
+  if (buf && segs.length) {
+    const M = segs.length, S = segs.reduce((a, x) => a + x.e - x.s, 0), cum = []; let c0 = 0;
+    segs.forEach(x => { c0 += x.e - x.s; cum.push(c0); });
+    const absAt = T => { let r = T; for (const x of segs) { const d = x.e - x.s; if (r <= d) return x.s + r; r -= d; } return segs[M - 1].e; };
+    const tol = 0.35 * S / cues.length, bnd = []; let cw = 0, last = -1;
+    for (let k = 0; k < cues.length - 1; k++) {
+      cw += W[k]; const T = S * cw / Wt; let bi = -1, bd = 1e9;
+      for (let g = last + 1; g < M - 1; g++) { const d = Math.abs(cum[g] - T); if (d < bd) { bd = d; bi = g; } }
+      if (bi >= 0 && bd <= tol) { bnd.push({ g: bi }); last = bi; } else bnd.push({ T });
+    }
+    times = cues.map((_, i) => {
+      const pb = i ? bnd[i - 1] : null, nb = i < cues.length - 1 ? bnd[i] : null;
+      const s = pb ? (pb.g != null ? segs[pb.g + 1].s : absAt(pb.T)) : segs[0].s;
+      const e = nb ? (nb.g != null ? segs[nb.g].e : absAt(nb.T)) : segs[M - 1].e;
+      return { s, e: Math.max(e, s + 0.3), flag: !!((pb && pb.g == null) || (nb && nb.g == null)) };
+    });
+  } else {
+    const tot = parseFloat($('tot').value);
+    if (!(tot > 0)) { msg('gmsg', 'অডিও না থাকলে "মোট সময়" লিখুন।', 'e'); return; }
+    let acc = 0; times = W.map(w => { const s = acc / Wt * tot; acc += w; return { s, e: acc / Wt * tot, flag: false }; });
+  }
+  const mc = +$('mc').value || 42, ml = +$('ml').value || 2;
+  rows = [];
+  cues.forEach((c, i) => {
+    const L = wrap(c, mc), G = []; for (let k = 0; k < L.length; k += ml) G.push(L.slice(k, k + ml));
+    const cw = G.map(g => g.join('').length), cs = cw.reduce((a, b) => a + b, 0) || 1, t = times[i]; let a = t.s;
+    G.forEach((g, gi) => { const d = (t.e - t.s) * cw[gi] / cs; rows.push({ sv: fmt(a), ev: fmt(a + d), text: g.join('\n'), flag: t.flag }); a += d; });
+  });
+  render();
+  msg('gmsg', '✓ ' + bn(rows.length) + 'টি সাবটাইটেল তৈরি হয়েছে।' + (buf ? '' : ' (অডিও ছাড়া, সময় আনুমানিক)'), 'ok');
+  $('res').style.display = 'block'; $('res').scrollIntoView({ behavior: 'smooth' });
+};
+
+function render() {
+  const box = $('rows'); box.textContent = '';
+  rows.forEach((r, i) => {
+    const d = document.createElement('div'); d.className = 'row' + (r.flag ? ' f' : '');
+    const t = document.createElement('div'); t.className = 'rt';
+    const n = document.createElement('b'); n.textContent = bn(i + 1);
+    const a = document.createElement('input'); a.value = r.sv; a.oninput = () => r.sv = a.value;
+    const ar = document.createElement('span'); ar.textContent = '→';
+    const b = document.createElement('input'); b.value = r.ev; b.oninput = () => r.ev = b.value;
+    const p = document.createElement('button'); p.className = 'pl'; p.textContent = '▶';
+    p.onclick = () => { const s = parse(r.sv), e = parse(r.ev); if (!aurl || isNaN(s)) { msg('gmsg', 'শুনতে অডিও যোগ করুন।', 'e'); return; } aud.currentTime = s; stopAt = isNaN(e) ? 0 : e; aud.play(); };
+    t.append(n, a, ar, b, p);
+    const x = document.createElement('textarea'); x.value = r.text; x.oninput = () => r.text = x.value;
+    d.append(t, x);
+    if (r.flag) { const w = document.createElement('div'); w.className = 'wn'; w.textContent = '⚠ সময় নিশ্চিত নয়, শুনে মিলিয়ে নিন'; d.append(w); }
+    box.append(d);
+  });
+}
+
+function build() {
+  const out = [];
+  for (let i = 0; i < rows.length; i++) {
+    const s = parse(rows[i].sv), e = parse(rows[i].ev);
+    if (isNaN(s) || isNaN(e) || e <= s) { msg('gmsg', 'সারি ' + bn(i + 1) + '-এর সময় ঠিক নেই (যেমন 00:01:02,500 লিখতে হবে, শেষ সময় শুরুর পরে হতে হবে)।', 'e'); return null; }
+    out.push((i + 1) + '\n' + fmt(s) + ' --> ' + fmt(e) + '\n' + rows[i].text.trim() + '\n');
+  }
+  return out.join('\n');
+}
+$('dl').onclick = () => {
+  const s = build(); if (s == null) return;
+  const u = URL.createObjectURL(new Blob(['\uFEFF' + s], { type: 'text/plain;charset=utf-8' })), a = document.createElement('a');
+  a.href = u; a.download = 'subtitle.srt'; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000);
+  msg('gmsg', 'SRT ডাউনলোড হয়েছে ✓', 'ok');
+};
+$('cp').onclick = async () => {
+  const s = build(); if (s == null) return;
+  try { await navigator.clipboard.writeText(s); msg('gmsg', 'কপি হয়েছে ✓', 'ok'); } catch (e) { msg('gmsg', 'কপি করা যায়নি, ডাউনলোড করুন।', 'e'); }
+};
+</script>
+</body>
+</html>
