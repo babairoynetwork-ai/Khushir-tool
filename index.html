@@ -4,65 +4,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>খুশির ঘর · টুলস</title>
+<title>SRT সাবটাইটেল · খুশির ঘর</title>
 <style>
-:root{--ink:#202124;--mute:#5f6368;--line:#dadce0;--card:#f8f9fa;--g:#81c995;--gl:#e6f4ea}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
-.top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
-.bar{max-width:1000px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.logo{width:42px;height:42px;border-radius:11px;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
-.nm{font-size:1.2rem;font-weight:700;line-height:1.2}
-.tg{font-size:.76rem;color:var(--mute)}
-.sb{flex:1;min-width:220px;background:#f1f3f4;border:0;border-radius:99px;padding:10px 16px;font:inherit;font-size:.9rem;color:var(--ink)}
-main{max-width:1000px;margin:0 auto;padding:22px 16px 40px}
-h1{font-size:1.2rem;text-align:center;margin:4px 0 2px}
-.sub{text-align:center;color:var(--mute);font-size:.85rem;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(min-width:800px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
-.tile{display:block;text-align:center;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 10px}
-a.tile:hover,a.tile:active{border-color:var(--g);background:#f1faf3}
-.ic{width:54px;height:54px;border-radius:50%;background:var(--gl);display:inline-flex;align-items:center;justify-content:center;font-size:26px}
-.tn{font-weight:600;font-size:.9rem;margin-top:8px}
-.td{font-size:.74rem;color:var(--mute);margin-top:2px}
-.tile.soon{opacity:.6;border-style:dashed}
-.soon .td{color:#137333}
-.none{display:none;text-align:center;color:var(--mute);margin-top:24px}
-.foot{text-align:center;font-size:.74rem;color:var(--mute);margin-top:28px}
+:root{--ink:#202124;--muted:#5f6368;--line:#dadce0;--green:#188038;--pale:#e6f4ea}
+*{box-sizing:border-box}body{margin:0;background:#f8faf8;color:var(--ink);font-family:system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif;line-height:1.5}
+header{background:white;border-bottom:1px solid var(--line);padding:14px 16px;font-weight:700}
+main{max-width:760px;margin:22px auto;padding:0 14px 36px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0}
+h1{font-size:1.25rem;margin:4px 0}p,.hint{color:var(--muted);font-size:.9rem}
+label{display:block;font-weight:600;margin:12px 0 6px}
+textarea,input{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;color:var(--ink)}
+textarea{min-height:190px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:var(--green);color:white}.secondary{background:var(--pale);color:#137333}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f3f4;padding:12px;border-radius:10px;min-height:90px;font-size:.82rem}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div class="top"><div class="bar">
-  <div class="logo">🏡</div>
-  <div><div class="nm">খুশির ঘর</div><div class="tg">একটু খুশি, একটু সহজ, সব টুল একসাথে</div></div>
-  <input class="sb" id="q" type="search" placeholder="🔍 টুল খুঁজুন…" autocomplete="off">
-</div></div>
-
+<header>🏡 খুশির ঘর　/　SRT সাবটাইটেল</header>
 <main>
-  <h1>আপনার সব টুল এক জায়গায়</h1>
-  <div class="sub">যেকোনো টুলে চাপ দিন</div>
-
-  <!-- নতুন টুল জোড়ার নিয়ম: নিচের যেকোনো একটা <a class="tile"> ব্লক কপি করে নাম, আইকন, বিবরণ আর href বদলে দিন। -->
-  <div class="grid" id="grid">
-    <a class="tile" href="video-maker/"><div class="ic">🎬</div><div class="tn">মোশন ভিডিও মেকার</div><div class="td">কোড থেকে MP4 ভিডিও</div></a>
-    <a class="tile" href="srt/"><div class="ic">💬</div><div class="tn">SRT সাবটাইটেল</div><div class="td">ভয়েসওভার স্ক্রিপ্ট থেকে SRT</div></a>
-    <a class="tile" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer"><div class="ic">✨</div><div class="tn">AI Image Studio</div><div class="td">Google Flow-এ ছবি ও ভিডিও তৈরি</div></a>
-    <div class="tile soon"><div class="ic">👤</div><div class="tn">চরিত্র পরিচয় সেটআপ</div><div class="td">শীঘ্রই আসছে</div></div>
-    <div class="tile soon"><div class="ic">🔒</div><div class="tn">স্টোরি লক চেকার</div><div class="td">শীঘ্রই আসছে</div></div>
-  </div>
-  <div class="none" id="none">কোনো টুল পাওয়া যায়নি।</div>
-
-  <div class="foot">সব টুল আপনার ব্রাউজারেই চলে, আপনার ফাইল বা লেখা কোনো সার্ভারে যায় না।</div>
+  <section class="card">
+    <h1>💬 ভয়েসওভার স্ক্রিপ্ট থেকে SRT</h1>
+    <p>প্রতিটি লাইনে একটি ক্যাপশন লিখুন। চাইলে একটানা লেখা পেস্ট করুন—লাইন/বাক্য ধরে সাবটাইটেল তৈরি হবে। সময়গুলো স্বয়ংক্রিয়ভাবে সমান ভাগে বসবে; পরে প্রয়োজন হলে SRT ফাইলে সম্পাদনা করতে পারবেন।</p>
+    <label for="script">আপনার স্ক্রিপ্ট</label>
+    <textarea id="script" placeholder="এখানে ভয়েসওভার স্ক্রিপ্ট লিখুন...&#10;প্রতিটি লাইনে একটি ক্যাপশন দিন।"></textarea>
+    <div class="row">
+      <div><label for="start">শুরুর সময় (সেকেন্ড)</label><input id="start" type="number" min="0" step="0.1" value="0"></div>
+      <div><label for="duration">প্রতি ক্যাপশনের সময় (সেকেন্ড)</label><input id="duration" type="number" min="0.5" step="0.5" value="3"></div>
+    </div>
+    <div class="row">
+      <div><label for="gap">ক্যাপশনের মাঝের বিরতি (সেকেন্ড)</label><input id="gap" type="number" min="0" step="0.1" value="0"></div>
+      <div><label for="maxchars">প্রতি লাইনে সর্বোচ্চ অক্ষর</label><input id="maxchars" type="number" min="10" step="1" value="42"></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="make">SRT তৈরি করুন</button>
+      <button class="secondary" id="clear">মুছে ফেলুন</button>
+    </div>
+    <p class="hint">নোট: এটি স্ক্রিপ্ট থেকে আনুমানিক সময় তৈরি করে, অডিও শুনে শব্দের সঙ্গে মিলিয়ে timestamp বসায় না।</p>
+  </section>
+  <section class="card">
+    <label for="output">তৈরি হওয়া SRT</label>
+    <pre id="output">এখানে SRT দেখা যাবে...</pre>
+    <div class="actions">
+      <button class="primary" id="download" disabled>⬇ SRT ডাউনলোড</button>
+      <button class="secondary" id="copy" disabled>কপি করুন</button>
+    </div>
+    <p id="status" class="hint" aria-live="polite"></p>
+  </section>
 </main>
-
 <script>
-const q = document.getElementById('q'), tiles = [...document.querySelectorAll('.tile')], none = document.getElementById('none');
-q.addEventListener('input', () => {
-  const k = q.value.trim().toLowerCase();
-  let n = 0;
-  tiles.forEach(t => { const ok = !k || t.textContent.toLowerCase().includes(k); t.style.display = ok ? '' : 'none'; if (ok) n++; });
-  none.style.display = n ? 'none' : 'block';
-});
+const $=id=>document.getElementById(id);
+let result='';
+function stamp(sec){
+  sec=Math.max(0,Math.round(sec*1000));
+  const h=Math.floor(sec/3600000);sec%=3600000;
+  const m=Math.floor(sec/60000);sec%=60000;
+  const s=Math.floor(sec/1000);const ms=sec%1000;
+  return [h,m,s].map(v=>String(v).padStart(2,'0')).join(':')+','+String(ms).padStart(3,'0');
+}
+function wrapText(text,limit){
+  const words=text.trim().split(/\s+/);const lines=[];let line='';
+  for(const word of words){
+    if(!line){line=word;continue}
+    if((line+' '+word).length<=limit) line+=' '+word;
+    else {lines.push(line);line=word}
+  }
+  if(line)lines.push(line);
+  return lines;
+}
+$('make').onclick=()=>{
+  const raw=$('script').value.trim();
+  if(!raw){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
+  const limit=Math.max(10,Number($('maxchars').value)||42);
+  const captions=raw.split(/\n+|(?<=[.!?।])\s+/).map(x=>x.trim()).filter(Boolean).flatMap(x=>wrapText(x,limit));
+  const start=Math.max(0,Number($('start').value)||0);
+  const duration=Math.max(.5,Number($('duration').value)||3);
+  const gap=Math.max(0,Number($('gap').value)||0);
+  result=captions.map((line,i)=>{
+    const a=start+i*(duration+gap),b=a+duration;
+    return (i+1)+'\n'+stamp(a)+' --> '+stamp(b)+'\n'+line;
+  }).join('\n\n')+'\n';
+  $('output').textContent=result;
+  $('download').disabled=false;$('copy').disabled=false;
+  $('status').textContent=captions.length+'টি subtitle cue তৈরি হয়েছে।';
+};
+$('download').onclick=()=>{
+  const blob=new Blob([result],{type:'text/plain;charset=utf-8'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='khushir-ghar-subtitles.srt';a.click();URL.revokeObjectURL(url);
+};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(result);$('status').textContent='SRT কপি হয়েছে।'}catch(e){$('status').textContent='কপি করা যায়নি—আউটপুটটি হাতে কপি করুন।'}};
+$('clear').onclick=()=>{$('script').value='';$('output').textContent='এখানে SRT দেখা যাবে...';$('status').textContent='';result='';$('download').disabled=true;$('copy').disabled=true};
 </script>
 </body>
 </html>
