@@ -21,7 +21,7 @@ jobs:
           cp app-build.gradle app/build.gradle
           cp AndroidManifest.xml app/src/main/AndroidManifest.xml
           cp MainActivity.java app/src/main/java/com/khushirghar/app/MainActivity.java
-          cp index.html srt.html video-maker.html app/src/main/assets/site/
+          find . -maxdepth 1 \( -name '*.html' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.png' -o -name '*.webp' \) -exec cp {} app/src/main/assets/site/ \;
 
       - name: Set up Java
         uses: actions/setup-java@v4
