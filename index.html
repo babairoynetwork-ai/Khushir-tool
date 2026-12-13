@@ -4,65 +4,155 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#ffffff">
-<title>খুশির ঘর · টুলস</title>
+<title>খুশির ঘর</title>
 <style>
-:root{--ink:#202124;--mute:#5f6368;--line:#dadce0;--card:#f8f9fa;--g:#81c995;--gl:#e6f4ea}
-*{box-sizing:border-box}
-body{margin:0;background:#fff;color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
-.top{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:5}
-.bar{max-width:1000px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.logo{width:34px;height:34px;border-radius:9px;background:var(--g);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
-.nm{font-size:1.05rem;font-weight:700;line-height:1.6;padding-top:2px}
-.tg{font-size:.7rem;color:var(--mute);line-height:1.5}
-.sb{flex:1;min-width:200px;background:#f1f3f4;border:0;border-radius:99px;padding:8px 14px;font:inherit;font-size:.85rem;color:var(--ink)}
-main{max-width:1000px;margin:0 auto;padding:22px 16px 40px}
-h1{font-size:1.2rem;text-align:center;margin:4px 0 2px}
-.sub{text-align:center;color:var(--mute);font-size:.85rem;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-@media(min-width:800px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}}
-.tile{display:block;text-align:center;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 10px}
-a.tile:hover,a.tile:active{border-color:var(--g);background:#f1faf3}
-.ic{width:54px;height:54px;border-radius:50%;background:var(--gl);display:inline-flex;align-items:center;justify-content:center;font-size:26px}
-.tn{font-weight:600;font-size:.9rem;margin-top:8px}
-.td{font-size:.74rem;color:var(--mute);margin-top:2px}
-.tile.soon{opacity:.6;border-style:dashed}
-.soon .td{color:#137333}
-.none{display:none;text-align:center;color:var(--mute);margin-top:24px}
-.foot{text-align:center;font-size:.74rem;color:var(--mute);margin-top:28px}
+:root{--g:#188038;--gl:#e6f4ea;--ink:#202124;--mute:#5f6368;--line:#dadce0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#f8faf8;color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+.wrap{max-width:560px;margin:0 auto;padding-bottom:84px;min-height:100vh;background:#f8faf8}
+.top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{width:32px;height:32px;border-radius:9px;background:#81c995;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.top b{font-size:1.05rem;line-height:1.7}
+
+/* স্লাইডার */
+.sl{margin:12px 14px 0;border-radius:18px;overflow:hidden;position:relative;height:160px;background:#ddd}
+.track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:flex-end;padding:14px;color:#fff;font-weight:700;font-size:1.05rem;background-size:cover;background-position:center;text-shadow:0 1px 4px #0008}
+.dots{position:absolute;bottom:8px;right:12px;display:flex;gap:5px}
+.dots i{width:6px;height:6px;border-radius:50%;background:#fff7}.dots i.on{background:#fff}
+
+.wel{text-align:center;margin:18px 14px 4px}
+.wel h1{font-size:1.25rem;margin:0;line-height:1.5}.wel p{margin:2px 0 0;color:var(--mute);font-size:.82rem}
+
+/* ব্লগ */
+#blogBox{margin-top:14px}
+.bh{font-weight:700;font-size:.92rem;margin:0 14px 6px}
+.bview{overflow:hidden}
+.bt{display:flex;gap:10px;padding:0 14px;width:max-content;animation:mq var(--dur,30s) linear infinite}
+.bview.pause .bt{animation-play-state:paused}
+.bt a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.82rem;width:220px;white-space:normal;color:inherit;text-decoration:none;flex:none}
+.bt a small{display:block;color:var(--g);font-weight:700;font-size:.68rem}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+.sec{margin:18px 14px 8px;font-weight:700;font-size:.95rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px}
+.t{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;color:inherit;text-decoration:none}
+a.t:active{background:#f1faf3;border-color:#81c995}
+.t .ic{width:46px;height:46px;border-radius:50%;background:var(--gl);display:inline-flex;align-items:center;justify-content:center;font-size:22px}
+.t b{display:block;font-size:.85rem;margin-top:6px}.t small{color:var(--mute);font-size:.7rem}
+.t.soon{opacity:.55;border-style:dashed}
+.foot{text-align:center;font-size:.72rem;color:var(--mute);margin:22px 14px 0}
+
+/* বটম বার */
+.bar{position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:560px;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 10px 10px;gap:6px;z-index:9}
+.bar a{flex:1;text-align:center;font-size:.68rem;color:var(--mute);padding:4px 0;text-decoration:none}
+.bar a span{display:block;font-size:1.25rem;line-height:1.3}
+.bar a.home{flex:0 0 76px;background:var(--gl);color:#137333;font-weight:700;border-radius:14px}
 </style>
 </head>
 <body>
-<div class="top"><div class="bar">
-  <div class="logo">🏡</div>
-  <div><div class="nm">খুশির ঘর</div><div class="tg">একটু খুশি, একটু সহজ, সব টুল একসাথে</div></div>
-  <input class="sb" id="q" type="search" placeholder="🔍 টুল খুঁজুন…" autocomplete="off">
-</div></div>
+<div class="wrap">
+  <div class="top"><div class="logo">🏡</div><b>খুশির ঘর</b></div>
 
-<main>
-  <h1>আপনার সব টুল এক জায়গায়</h1>
-  <div class="sub">যেকোনো টুলে চাপ দিন</div>
+  <div class="sl" id="sl"><div class="track" id="track"></div><div class="dots" id="dots"></div></div>
 
-  <!-- নতুন টুল জোড়ার নিয়ম: নিচের যেকোনো একটা <a class="tile"> ব্লক কপি করে নাম, আইকন, বিবরণ আর href বদলে দিন। -->
-  <div class="grid" id="grid">
-    <a class="tile" href="video-maker.html"><div class="ic">🎬</div><div class="tn">মোশন ভিডিও মেকার</div><div class="td">কোড থেকে MP4 ভিডিও</div></a>
-    <a class="tile" href="srt.html"><div class="ic">💬</div><div class="tn">SRT সাবটাইটেল</div><div class="td">ভয়েসওভার স্ক্রিপ্ট থেকে SRT</div></a>
-    <a class="tile" href="https://labs.google/fx/tools/flow" target="_blank" rel="noopener noreferrer"><div class="ic">✨</div><div class="tn">AI Image Studio</div><div class="td">Google Flow-এ ছবি ও ভিডিও তৈরি</div></a>
-    <div class="tile soon"><div class="ic">👤</div><div class="tn">চরিত্র পরিচয় সেটআপ</div><div class="td">শীঘ্রই আসছে</div></div>
-    <div class="tile soon"><div class="ic">🔒</div><div class="tn">স্টোরি লক চেকার</div><div class="td">শীঘ্রই আসছে</div></div>
+  <div class="wel"><h1>Welcome to Khushir Ghar</h1><p>একটু খুশি, একটু সহজ, সব টুল একসাথে</p></div>
+
+  <div id="blogBox" hidden>
+    <div class="bh">📰 নতুন ব্লগ পোস্ট</div>
+    <div class="bview" id="bview"><div class="bt" id="bt"></div></div>
   </div>
-  <div class="none" id="none">কোনো টুল পাওয়া যায়নি।</div>
 
-  <div class="foot">সব টুল আপনার ব্রাউজারেই চলে, আপনার ফাইল বা লেখা কোনো সার্ভারে যায় না।</div>
-</main>
+  <div class="sec" id="tools">🛠️ টুলস</div>
+  <div class="grid">
+    <a class="t" href="video-maker.html"><div class="ic">🎬</div><b>মোশন ভিডিও মেকার</b><small>কোড থেকে MP4</small></a>
+    <a class="t" href="srt.html"><div class="ic">💬</div><b>SRT সাবটাইটেল</b><small>স্ক্রিপ্ট থেকে SRT</small></a>
+    <a class="t" href="script-writer.html"><div class="ic">✍️</div><b>স্ক্রিপ্ট রাইটার</b><small>হুক বেছে স্ক্রিপ্ট</small></a>
+    <a class="t" href="https://labs.google/fx/tools/flow"><div class="ic">✨</div><b>AI Image Studio</b><small>Google Flow</small></a>
+    <div class="t soon"><div class="ic">👤</div><b>চরিত্র পরিচয়</b><small>শীঘ্রই আসছে</small></div>
+    <div class="t soon"><div class="ic">🔒</div><b>স্টোরি লক চেকার</b><small>শীঘ্রই আসছে</small></div>
+  </div>
+  <div class="foot">সব টুল আপনার ফোন/ব্রাউজারেই চলে, আপনার লেখা কোনো সার্ভারে যায় না।</div>
+</div>
+
+<div class="bar">
+  <a class="home" href="#" id="bHome"><span>🏠</span>হোম</a>
+  <a href="#tools"><span>🛠️</span>টুলস</a>
+  <a href="#" id="bBlog"><span>📰</span>ব্লগ</a>
+</div>
 
 <script>
-const q = document.getElementById('q'), tiles = [...document.querySelectorAll('.tile')], none = document.getElementById('none');
-q.addEventListener('input', () => {
-  const k = q.value.trim().toLowerCase();
-  let n = 0;
-  tiles.forEach(t => { const ok = !k || t.textContent.toLowerCase().includes(k); t.style.display = ok ? '' : 'none'; if (ok) n++; });
-  none.style.display = n ? 'none' : 'block';
+/* ============ এখানে বদলান ============
+   SLIDES  : ছবির ফাইলের নাম (repo-তে একই জায়গায় আপলোড করুন), সর্বোচ্চ ১০টা। খালি রাখলে রঙিন কার্ড দেখাবে।
+   SITE    : আপনার WordPress সাইটের ঠিকানা (যেমন 'https://example.com'), ব্লগ নিজে আসবে।
+   BLOGS   : সাইট না দিলে হাতে লিংক বসান: {title:'...', url:'https://...'} (সর্বোচ্চ ২০টা)
+*/
+const SLIDES=[
+  // {img:'slide1.jpg', title:'সব টুল এক জায়গায়'},
+];
+const SITE='';
+const BLOGS=[
+  // {title:'ভিডিওতে বাংলা ক্যাপশন কীভাবে দেবেন', url:'https://example.com/post-1'},
+];
+
+/* ---------- স্লাইডার ---------- */
+const defaults=[
+  {bg:'linear-gradient(135deg,#34a853,#188038)',title:'সব টুল এক জায়গায়'},
+  {bg:'linear-gradient(135deg,#4285f4,#1a56c4)',title:'SRT, স্ক্রিপ্ট, ভিডিও'},
+  {bg:'linear-gradient(135deg,#f9ab00,#e37400)',title:'নতুন টুল আসছে'}
+];
+const slides=(SLIDES.length?SLIDES.map(s=>({bg:'url("'+s.img+'")',title:s.title||''})):defaults).slice(0,10);
+const track=document.getElementById('track'),dots=document.getElementById('dots');
+slides.forEach((s,i)=>{
+  const d=document.createElement('div');d.className='slide';d.style.backgroundImage=s.bg;d.textContent=s.title;track.appendChild(d);
+  const k=document.createElement('i');if(!i)k.className='on';dots.appendChild(k);
 });
+let cur=0;
+function go(i){cur=(i+slides.length)%slides.length;track.scrollTo({left:cur*track.clientWidth,behavior:'smooth'})}
+track.addEventListener('scroll',()=>{
+  const i=Math.round(track.scrollLeft/track.clientWidth);
+  [...dots.children].forEach((k,j)=>k.classList.toggle('on',j===i));cur=i;
+});
+if(slides.length>1)setInterval(()=>go(cur+1),3500);
+
+/* ---------- ব্লগ ---------- */
+function showBlogs(list){
+  list=list.slice(0,20);
+  if(!list.length)return;
+  const bt=document.getElementById('bt');
+  const make=()=>list.forEach(p=>{
+    const a=document.createElement('a');a.href=p.url;
+    const s=document.createElement('small');s.textContent='ব্লগ';a.appendChild(s);
+    a.appendChild(document.createTextNode(p.title));bt.appendChild(a);
+  });
+  make();make(); // দুবার, যাতে অবিরাম স্লাইড হয়
+  bt.style.setProperty('--dur',Math.max(15,list.length*5)+'s');
+  document.getElementById('blogBox').hidden=false;
+  const v=document.getElementById('bview');
+  v.addEventListener('touchstart',()=>v.classList.add('pause'));
+  v.addEventListener('touchend',()=>setTimeout(()=>v.classList.remove('pause'),1500));
+}
+(async()=>{
+  if(SITE){
+    try{
+      const r=await fetch(SITE.replace(/\/$/,'')+'/wp-json/wp/v2/posts?per_page=20&_fields=title,link');
+      const j=await r.json();
+      const tmp=document.createElement('textarea');
+      showBlogs(j.map(p=>{tmp.innerHTML=p.title.rendered||p.title;return{title:tmp.value,url:p.link}}));
+      return;
+    }catch(e){}
+  }
+  showBlogs(BLOGS);
+})();
+
+/* ---------- বটম বার ---------- */
+document.getElementById('bHome').onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})};
+document.getElementById('bBlog').onclick=e=>{e.preventDefault();
+  const b=document.getElementById('blogBox');
+  if(!b.hidden)b.scrollIntoView({behavior:'smooth'});
+  else if(SITE)location.href=SITE;
+};
 </script>
 </body>
 </html>
