@@ -37,6 +37,13 @@ button:disabled{opacity:.5}
 dialog{border:0;border-radius:18px;padding:16px;width:min(92vw,460px)}
 dialog::backdrop{background:#0006}
 label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}
+.voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.v{border:1px solid var(--line);border-radius:12px;padding:8px 10px;cursor:pointer;background:#fff;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.v.on{border-color:var(--green);background:var(--pale);box-shadow:0 0 0 1px var(--green) inset}
+.v b{font-size:.9rem}.v small{display:block;color:var(--muted);font-size:.7rem}
+.pl{border:1px solid var(--line);background:#fff;border-radius:50%;width:32px;height:32px;cursor:pointer;font-size:.8rem;padding:0;flex:none}
+.bar{height:8px;background:#eee;border-radius:9px;overflow:hidden;margin-top:10px}.bar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+audio{width:100%;margin-top:10px}
 .final{white-space:pre-wrap;background:#fffef5;border:1px solid #f0e6a8;border-radius:12px;padding:12px;line-height:1.8}
 </style>
 </head>
@@ -76,6 +83,8 @@ label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}
   <p class="hint">বিনামূল্যে key পাবেন: aistudio.google.com → "Get API key"</p>
   <label for="model">মডেল</label>
   <input id="model" value="gemini-3.5-flash-lite">
+  <label for="ttsmodel">ভয়েসের মডেল</label>
+  <input id="ttsmodel" value="gemini-3.8-flash-tts">
   <div class="row"><button class="p" id="saveKeys">সেভ করুন</button><button class="s" id="closeDlg">বন্ধ</button></div>
 </dialog>
 
@@ -88,9 +97,9 @@ let target=30, story='', script='', hooks=null, chosen='';
 
 /* ---------- সেটিং ---------- */
 function ls(k,v){try{if(v===undefined){const x=localStorage.getItem(k)||'';return (k==='kg_model'&&x==='gemini-2.5-flash')?'':x}localStorage.setItem(k,v)}catch(e){return ''}}
-$('gear').onclick=()=>{$('proxy').value=ls('kg_proxy');$('secret').value=ls('kg_secret');$('keys').value=ls('kg_keys');$('model').value=ls('kg_model')||'gemini-3.5-flash-lite';$('dlg').showModal()};
+$('gear').onclick=()=>{$('proxy').value=ls('kg_proxy');$('secret').value=ls('kg_secret');$('keys').value=ls('kg_keys');$('model').value=ls('kg_model')||'gemini-3.5-flash-lite';$('ttsmodel').value=ls('kg_ttsmodel')||'gemini-3.8-flash-tts';$('dlg').showModal()};
 $('closeDlg').onclick=()=>$('dlg').close();
-$('saveKeys').onclick=()=>{ls('kg_proxy',$('proxy').value.trim());ls('kg_secret',$('secret').value.trim());ls('kg_keys',$('keys').value.trim());ls('kg_model',$('model').value.trim()||'gemini-3.5-flash-lite');$('dlg').close()};
+$('saveKeys').onclick=()=>{ls('kg_proxy',$('proxy').value.trim());ls('kg_secret',$('secret').value.trim());ls('kg_keys',$('keys').value.trim());ls('kg_model',$('model').value.trim()||'gemini-3.5-flash-lite');ls('kg_ttsmodel',$('ttsmodel').value.trim()||'gemini-3.8-flash-tts');$('dlg').close()};
 
 /* ---------- Gemini কল (একাধিক key হলে একটার পর একটা) ---------- */
 async function ask(system,user,json){
@@ -228,6 +237,193 @@ async function copyText(txt,msgEl,ok){
     let done=false;try{done=document.execCommand('copy')}catch(_){}t.remove();if(!done){msgEl.textContent='কপি করা যায়নি।';return}}
   msgEl.textContent=ok;
 }
+
+/* ================= ভয়েসওভার (Gemini TTS) ================= */
+const VOICES=[['Kore','দৃঢ়'],['Puck','চনমনে'],['Zephyr','উজ্জ্বল'],['Charon','তথ্যমূলক'],['Aoede','হালকা'],['Fenrir','উচ্ছ্বল'],['Leda','তরুণ'],['Orus','দৃঢ়']];
+const STYLES={'আবেগী ও ধীর':'speak slowly and emotionally, with a heartfelt, touching tone','গম্ভীর':'speak in a deep, serious and solemn tone','নরম ও আপন':'speak softly and warmly, like a caring close person','উদ্দীপক':'speak in an energetic, inspiring and uplifting tone','স্বাভাবিক':'speak naturally and clearly'};
+const SPEEDS={'ধীর':'at a slow pace','স্বাভাবিক':'','একটু দ্রুত':'at a slightly faster pace'};
+const HINTS=[['গলা ভারী','with a heavy voice'],['কাঁপ','with a trembling voice'],['কান্না চেপে','holding back tears'],['গতি বাড়া','speeding up'],['ফিসফিস','whispering'],['ধীরে','slowly'],['জোরে','loudly'],['দৃঢ়','firmly'],['নরম','softly'],['রাগ','angrily'],['আশা','hopefully'],['দুঃখ','sadly'],['কাতর','pleadingly']];
+function bnNum(str){const m=str.match(/[০-৯0-9]+/);if(!m)return 1;return parseInt(m[0].replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d)),10)||1}
+function dirToTag(c){
+  if(/কান্না চেপে/.test(c))return null;
+  if(/বিরতি|থেমে|থামু|থামো/.test(c))return (bnNum(c)>=3||/দীর্ঘ/.test(c))?'<long pause>':'<short pause>';
+  if(/দীর্ঘশ্বাস/.test(c))return '<sigh>';
+  if(/নিঃশ্বাস|শ্বাস/.test(c))return '<breath>';
+  if(/কান্না|ফুঁপি/.test(c))return '<sob>';
+  if(/হাসি/.test(c))return '<chuckle>';
+  if(/চিৎকার/.test(c))return '<shout>';
+  return null;
+}
+// স্ক্রিপ্ট → {text (ট্যাগ সহ কথা), hints (ধরনের ইঙ্গিত)}
+function toTTS(full){
+  const hints=new Set();
+  let text=full.replace(/\[([^\]]*)\]/g,(m,inner)=>{
+    const tags=[];
+    inner.split(/[,،;]/).forEach(p=>{
+      p=p.trim();if(!p)return;
+      const t=dirToTag(p);
+      if(t)tags.push(t);
+      else HINTS.forEach(([k,v])=>{if(p.includes(k))hints.add(v)});
+    });
+    return tags.length?' '+tags.join(' ')+' ':' ';
+  });
+  text=text.replace(/[‹›]/g,'').replace(/[ \t]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{2,}/g,'\n').trim();
+  return {text,hints:[...hints]};
+}
+function chunkText(text,max){
+  const lines=text.split('\n'),out=[];let cur='';
+  for(const l of lines){
+    if(cur&&(cur+'\n'+l).length>max){out.push(cur);cur=l}else cur=cur?cur+'\n'+l:l;
+  }
+  if(cur)out.push(cur);return out;
+}
+function ttsBody(text,style,voice,withStyle){
+  const part={text};
+  if(withStyle&&style)part.speech_metadata={style};
+  return {contents:[{role:'user',parts:[part]}],
+    generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{voice}}}};
+}
+async function ttsDirect(key,model,text,style,voice){
+  let last='';
+  for(const ws of [true,false]){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',
+      {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(ttsBody(text,style,voice,ws))});
+    const j=await r.json();
+    if(r.ok){
+      const parts=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];
+      const p=parts.find(x=>x.inlineData&&x.inlineData.data);
+      if(p)return p.inlineData.data;
+      last='ভয়েস পাওয়া যায়নি, আবার চেষ্টা করুন।';break;
+    }
+    last=(j.error&&j.error.message)||('ত্রুটি '+r.status);
+    if(r.status!==400)break; // 400 হলে style ছাড়া আরেকবার
+  }
+  throw new Error(last);
+}
+async function ttsCall(text,style,voice){
+  const proxy=(ls('kg_proxy')||PROXY).trim();
+  if(proxy){
+    let perr='';
+    try{
+      const r=await fetch(proxy,{method:'POST',headers:{'Content-Type':'application/json','X-App-Secret':ls('kg_secret')||APP_SECRET},
+        body:JSON.stringify({tts:{text,style,voice}})});
+      const j=await r.json();
+      if(r.ok&&j.audio)return j.audio;
+      perr=j.error||('সার্ভার ত্রুটি '+r.status);
+    }catch(e){perr='সার্ভারে পৌঁছানো যায়নি।'}
+    if(!ls('kg_keys').trim())throw new Error(perr);
+  }
+  const keys=ls('kg_keys').split('\n').map(x=>x.trim()).filter(Boolean);
+  if(!keys.length)throw new Error('AI সার্ভার বা API key সেট করা নেই। ⚙️ থেকে দিন।');
+  const model=ls('kg_ttsmodel')||'gemini-3.8-flash-tts';
+  let last='';
+  for(const k of keys){try{return await ttsDirect(k,model,text,style,voice)}catch(e){last=e.message}}
+  throw new Error(last);
+}
+function b64ToBytes(b){const s=atob(b),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+function pcmOf(b){
+  if(b.length>12&&b[0]===82&&b[1]===73&&b[2]===70&&b[3]===70){
+    let i=12;
+    while(i+8<=b.length){
+      const id=String.fromCharCode(b[i],b[i+1],b[i+2],b[i+3]);
+      const sz=(b[i+4]|b[i+5]<<8|b[i+6]<<16|b[i+7]<<24)>>>0;
+      if(id==='data')return b.subarray(i+8,Math.min(b.length,i+8+sz));
+      i+=8+sz+(sz&1);
+    }
+  }
+  return b; // হেডারহীন PCM
+}
+function makeWav(parts,rate){
+  const gap=new Uint8Array(Math.round(rate*0.25)*2); // ০.২৫ সেকেন্ড নীরবতা
+  let total=0;parts.forEach((p,i)=>total+=p.length+(i?gap.length:0));
+  const out=new Uint8Array(44+total),v=new DataView(out.buffer);
+  const w=(o,s)=>{for(let i=0;i<s.length;i++)out[o+i]=s.charCodeAt(i)};
+  w(0,'RIFF');v.setUint32(4,36+total,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,total,true);
+  let o=44;parts.forEach((p,i)=>{if(i){out.set(gap,o);o+=gap.length}out.set(p,o);o+=p.length});
+  return {bytes:out,seconds:total/2/rate};
+}
+
+function showVoice(full,clean){
+  let vb=$('voiceBox');if(vb)vb.remove();
+  vb=document.createElement('div');vb.id='voiceBox';vb.className='msg ai';
+  vb.innerHTML='<h3>🎙️ ভয়েসওভার বানান</h3>'+
+   '<label>১. ভয়েস বাছুন (▶ চাপলে ছোট নমুনা শুনবেন)</label><div class="voices" id="vl"></div>'+
+   '<p class="hint">ভয়েসের নিচের শব্দ Google-এর দেওয়া বর্ণনা। বাংলায় কেমন শোনায় নিজে শুনে বাছুন।</p>'+
+   '<label>২. পড়ার ধরন</label><div class="chips" id="vs"></div>'+
+   '<label>৩. গতি</label><div class="chips" id="vsp"></div>'+
+   '<div class="row"><button class="p" id="vgen" style="width:100%">🎙️ ভয়েসওভার বানান</button></div>'+
+   '<div id="vprog" hidden><div class="bar"><i id="vbar"></i></div><p class="hint" id="vpt"></p></div>'+
+   '<div class="err" id="verr"></div><div id="vres"></div>';
+  $('step2').appendChild(vb);
+  let voice=VOICES[0][0],style=Object.keys(STYLES)[0],speed='স্বাভাবিক';
+  const vl=$('vl');
+  VOICES.forEach(([n,d],i)=>{
+    const el=document.createElement('div');el.className='v'+(i?'':' on');
+    el.innerHTML='<div><b></b><small></small></div><button class="pl" title="নমুনা">▶</button>';
+    el.querySelector('b').textContent=n;el.querySelector('small').textContent=d;
+    el.onclick=()=>{voice=n;[...vl.children].forEach(x=>x.classList.remove('on'));el.classList.add('on')};
+    el.querySelector('.pl').onclick=async e=>{
+      e.stopPropagation();const b=e.currentTarget;b.textContent='…';b.disabled=true;$('verr').textContent='';
+      try{
+        const a64=await ttsCall('আমি তোমার গল্পটা পড়ব। শুনে দেখো, আমার গলা কেমন লাগছে?',STYLES[style],n);
+        const w=makeWav([pcmOf(b64ToBytes(a64))],24000);
+        const au=new Audio(URL.createObjectURL(new Blob([w.bytes],{type:'audio/wav'})));au.play();
+      }catch(er){$('verr').textContent=er.message}
+      b.textContent='▶';b.disabled=false;
+    };
+    vl.appendChild(el);
+  });
+  const chipRow=(id,obj,get,set)=>{
+    const row=$(id);Object.keys(obj).forEach((k,i)=>{
+      const c=document.createElement('span');c.className='chip'+(k===get()?' on':'');c.textContent=k;
+      c.onclick=()=>{set(k);[...row.children].forEach(x=>x.classList.remove('on'));c.classList.add('on')};row.appendChild(c)});
+  };
+  chipRow('vs',STYLES,()=>style,k=>style=k);
+  chipRow('vsp',SPEEDS,()=>speed,k=>speed=k);
+
+  $('vgen').onclick=async()=>{
+    $('verr').textContent='';$('vres').innerHTML='';
+    const {text,hints}=toTTS(full);
+    if(!text){$('verr').textContent='স্ক্রিপ্ট খালি।';return}
+    const st=[STYLES[style],SPEEDS[speed],...hints].filter(Boolean).join(', ');
+    const chunks=chunkText(text,600);
+    $('vgen').disabled=true;$('vprog').hidden=false;$('vbar').style.width='0';
+    try{
+      const pcms=[];
+      for(let i=0;i<chunks.length;i++){
+        $('vpt').textContent='ভয়েস তৈরি হচ্ছে… ('+(i+1)+'/'+chunks.length+')';
+        const a64=await ttsCall(chunks[i],st,voice);
+        pcms.push(pcmOf(b64ToBytes(a64)));
+        $('vbar').style.width=Math.round((i+1)/chunks.length*100)+'%';
+      }
+      const wav=makeWav(pcms,24000);
+      const blob=new Blob([wav.bytes],{type:'audio/wav'});
+      const url=URL.createObjectURL(blob);
+      const secs=wav.seconds;
+      $('vres').innerHTML='<h3 style="margin-top:12px">✅ আপনার ভয়েসওভার তৈরি</h3><audio controls src="'+url+'"></audio>'+
+        '<p class="hint">ভয়েস: '+voice+' · ধরন: '+style+' · মোট সময় '+secs.toFixed(1)+' সেকেন্ড</p>'+
+        '<div class="row"><button class="s" id="vre">🔄 আবার বানান</button><button class="s" id="vsave">⬇ WAV সেভ</button></div>'+
+        '<div class="row"><button class="p" id="vsrt" style="width:100%">💬 অডিওর সময় সহ SRT টুলে পাঠান</button></div>'+
+        '<p class="hint" id="vst"></p>';
+      $('vre').onclick=()=>$('vgen').click();
+      $('vsave').onclick=()=>{
+        const a=document.createElement('a');a.href=url;a.download='khushir-ghar-voiceover.wav';
+        document.body.appendChild(a);a.click();a.remove();
+        $('vst').textContent='ডাউনলোড শুরু হয়েছে…';
+      };
+      $('vsrt').onclick=()=>{
+        const t=secs.toFixed(1);
+        ls('kg_script',clean);ls('kg_target',t);
+        location.href='srt.html#'+encodeURIComponent(JSON.stringify({s:clean,t:Number(t)}));
+      };
+      $('vres').scrollIntoView({behavior:'smooth'});
+    }catch(e){$('verr').textContent=e.message}
+    $('vprog').hidden=true;$('vgen').disabled=false;
+  };
+  vb.scrollIntoView({behavior:'smooth'});
+}
+
 function finalize(){
   let f=$('finalBox');if(f)f.remove();
   const full=chosen.trim()+'\n'+$('script').value.trim();
@@ -249,7 +445,7 @@ function finalize(){
     const b=new Blob([full],{type:'text/plain;charset=utf-8'});const u=URL.createObjectURL(b);
     const a=document.createElement('a');a.href=u;a.download='khushir-ghar-script.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
   };
-  f.scrollIntoView({behavior:'smooth'});
+  showVoice(full,clean);
 }
 </script>
 </body>
