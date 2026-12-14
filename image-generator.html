@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ইমেজ জেনারেটর</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14161f; --panel:#1c1f2b; --line:#2d3142; --text:#eceaf4; --muted:#9a9db3;
+    --accent:#f2a23a; --accent-ink:#1a1305; --danger:#ff7b7b; --ok:#6fd6a0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--text);font-family:"Hind Siliguri","Noto Sans Bengali",system-ui,sans-serif;line-height:1.6;padding:16px 16px 48px}
+  .wrap{max-width:860px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 0 18px}
+  h1{font-size:1.5rem;margin:0;font-weight:700}
+  a.back{color:var(--muted);text-decoration:none;font-size:.95rem}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+  label{display:block;font-weight:600;margin:0 0 6px}
+  .hint{color:var(--muted);font-size:.88rem;margin:4px 0 0}
+  textarea,input[type=password],input[type=text],select{
+    width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;font:inherit}
+  textarea{min-height:110px;resize:vertical}
+  textarea:focus,input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.row{grid-template-columns:1fr}}
+  .field{margin-bottom:14px}
+  .field:last-child{margin-bottom:0}
+  button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);padding:9px 14px}
+  button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;width:100%;padding:12px;font-size:1.05rem}
+  button:disabled{opacity:.55;cursor:not-allowed}
+  details.panel summary{cursor:pointer;font-weight:600;list-style:none}
+  details.panel summary::-webkit-details-marker{display:none}
+  details.panel[open] summary{margin-bottom:14px}
+  .keyrow{display:flex;gap:8px}
+  .keyrow input{flex:1}
+  .status{min-height:1.6em;margin:10px 0 0;font-size:.95rem}
+  .status.err{color:var(--danger)}
+  .status.ok{color:var(--ok)}
+  .refs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .ref{position:relative;width:76px;height:76px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+  .ref img{width:100%;height:100%;object-fit:cover}
+  .ref button{position:absolute;top:2px;right:2px;padding:0 6px;line-height:1.4;font-size:.85rem;background:rgba(0,0,0,.7);border:none;color:#fff}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:6px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .card img{width:100%;display:block;background:#0c0d13}
+  .card .bar{display:flex;gap:8px;padding:10px}
+  .card .bar button{flex:1;font-size:.92rem}
+  .ph{aspect-ratio:1/1;display:grid;place-items:center;color:var(--muted);background:#0c0d13}
+  .spin{width:26px;height:26px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 0.9s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ইমেজ জেনারেটর</h1>
+    <a class="back" href="index.html">← হোমে ফিরুন</a>
+  </header>
+
+  <details class="panel" id="settings">
+    <summary>সেটিংস (API key ও মডেল)</summary>
+    <div class="field">
+      <label for="apiKey">Gemini API key</label>
+      <div class="keyrow">
+        <input type="password" id="apiKey" autocomplete="off" placeholder="এখানে আপনার key বসান">
+        <button type="button" id="toggleKey">দেখুন</button>
+      </div>
+      <p class="hint">key শুধু এই ডিভাইসের ব্রাউজারে সেভ থাকে, কোডে বা GitHub-এ যায় না।</p>
+    </div>
+    <div class="field">
+      <label for="model">মডেলের নাম</label>
+      <input type="text" id="model" placeholder="gemini-2.5-flash-image">
+      <p class="hint">মডেল বদলে গেলে বা নতুন ইমেজ মডেল এলে এখানে নাম বদলে নিন।</p>
+    </div>
+    <button type="button" id="saveSettings">সেটিংস সেভ করুন</button>
+  </details>
+
+  <section class="panel">
+    <div class="field">
+      <label for="identity">ক্যারেক্টার আইডেন্টিটি লক (ঐচ্ছিক)</label>
+      <textarea id="identity" placeholder="যেমন: চরিত্রের চেহারা, বয়স, পোশাক, চুলের স্টাইল। এটা প্রতিটি প্রম্পটের আগে নিজে থেকে যুক্ত হবে।"></textarea>
+      <p class="hint">এটা সেভ করে রাখা যায়, তাই প্রতিবার লিখতে হয় না।</p>
+      <button type="button" id="saveIdentity" style="margin-top:8px">আইডেন্টিটি সেভ করুন</button>
+    </div>
+
+    <div class="field">
+      <label for="prompt">প্রম্পট</label>
+      <textarea id="prompt" placeholder="কী ছবি চান তা লিখুন। বাংলা বা ইংরেজি, যেকোনোটা চলবে।"></textarea>
+    </div>
+
+    <div class="row">
+      <div class="field">
+        <label for="ratio">অ্যাসপেক্ট রেশিও</label>
+        <select id="ratio">
+          <option value="9:16">৯:১৬ (রিল / শর্টস)</option>
+          <option value="16:9">১৬:৯ (ভিডিও)</option>
+          <option value="1:1">১:১ (স্কোয়ার)</option>
+          <option value="3:4">৩:৪</option>
+          <option value="4:3">৪:৩</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="count">কয়টা ছবি</label>
+        <select id="count">
+          <option value="1">১টা</option>
+          <option value="2">২টা</option>
+          <option value="3">৩টা</option>
+          <option value="4">৪টা</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="refInput">রেফারেন্স ছবি (ঐচ্ছিক, সর্বোচ্চ ৩টা)</label>
+      <input type="file" id="refInput" accept="image/*" multiple>
+      <p class="hint">একই চরিত্র বা স্টাইল ধরে রাখতে আগের ছবি এখানে দিন।</p>
+      <div class="refs" id="refs"></div>
+    </div>
+
+    <button type="button" class="primary" id="go">ছবি বানান</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </section>
+
+  <section>
+    <div class="grid" id="results"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var DEFAULT_MODEL = "gemini-2.5-flash-image";
+  var K_KEY = "gemini_api_key", K_MODEL = "image_model", K_ID = "image_identity_lock";
+  var $ = function(id){ return document.getElementById(id); };
+  var refs = []; // {mime, data, url}
+
+  function load(k){ try { return localStorage.getItem(k) || ""; } catch(e){ return ""; } }
+  function save(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } }
+
+  $("apiKey").value = load(K_KEY);
+  $("model").value = load(K_MODEL) || DEFAULT_MODEL;
+  $("identity").value = load(K_ID);
+  if(!load(K_KEY)) $("settings").open = true;
+
+  function status(msg, cls){ var s=$("status"); s.textContent=msg||""; s.className="status"+(cls?" "+cls:""); }
+
+  $("toggleKey").onclick = function(){
+    var i=$("apiKey"); var show = i.type==="password";
+    i.type = show ? "text" : "password";
+    this.textContent = show ? "লুকান" : "দেখুন";
+  };
+  $("saveSettings").onclick = function(){
+    var ok = save(K_KEY,$("apiKey").value.trim()) && save(K_MODEL,$("model").value.trim()||DEFAULT_MODEL);
+    status(ok ? "সেটিংস সেভ হয়েছে।" : "সেভ করা যায়নি। ব্রাউজারের স্টোরেজ বন্ধ থাকতে পারে।", ok?"ok":"err");
+  };
+  $("saveIdentity").onclick = function(){
+    var ok = save(K_ID,$("identity").value.trim());
+    status(ok ? "আইডেন্টিটি সেভ হয়েছে।" : "সেভ করা যায়নি।", ok?"ok":"err");
+  };
+
+  // reference images
+  function drawRefs(){
+    var box=$("refs"); box.innerHTML="";
+    refs.forEach(function(r,i){
+      var d=document.createElement("div"); d.className="ref";
+      var im=document.createElement("img"); im.src=r.url; im.alt="রেফারেন্স "+(i+1);
+      var b=document.createElement("button"); b.type="button"; b.textContent="✕"; b.setAttribute("aria-label","মুছুন");
+      b.onclick=function(){ refs.splice(i,1); drawRefs(); };
+      d.appendChild(im); d.appendChild(b); box.appendChild(d);
+    });
+  }
+  $("refInput").onchange = function(e){
+    var files = Array.prototype.slice.call(e.target.files);
+    files.forEach(function(f){
+      if(refs.length>=3) return;
+      var rd=new FileReader();
+      rd.onload=function(){
+        var url=rd.result; var m=/^data:(.*?);base64,(.*)$/.exec(url);
+        if(m && refs.length<3){ refs.push({mime:m[1],data:m[2],url:url}); drawRefs(); }
+      };
+      rd.readAsDataURL(f);
+    });
+    e.target.value="";
+  };
+
+  function apiErrorText(code, body){
+    var msg = (body && body.error && body.error.message) || "";
+    if(code===400 && /API key/i.test(msg)) return "API key ঠিক নেই। সেটিংস থেকে সঠিক key বসান।";
+    if(code===401||code===403) return "অনুমতি নেই (কোড "+code+"). key ঠিক আছে কিনা আর বিলিং চালু আছে কিনা দেখুন।";
+    if(code===404) return "এই মডেল পাওয়া যায়নি। সেটিংসে মডেলের নাম ঠিক করুন।";
+    if(code===429) return "অনেক বেশি অনুরোধ বা কোটা শেষ। একটু পরে আবার চেষ্টা করুন।";
+    return "সমস্যা হয়েছে (কোড "+code+")"+(msg?": "+msg:"");
+  }
+
+  async function makeOne(key, model, text, ratio){
+    var parts=[{text:text}];
+    refs.forEach(function(r){ parts.push({inline_data:{mime_type:r.mime,data:r.data}}); });
+    var body={
+      contents:[{parts:parts}],
+      generationConfig:{responseModalities:["TEXT","IMAGE"],imageConfig:{aspectRatio:ratio}}
+    };
+    var res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent",{
+      method:"POST",
+      headers:{"Content-Type":"application/json","x-goog-api-key":key},
+      body:JSON.stringify(body)
+    });
+    var json=null; try{ json=await res.json(); }catch(e){}
+    if(!res.ok) throw new Error(apiErrorText(res.status,json));
+    var cands=(json&&json.candidates)||[];
+    var ps=(cands[0]&&cands[0].content&&cands[0].content.parts)||[];
+    for(var i=0;i<ps.length;i++){
+      var d=ps[i].inlineData||ps[i].inline_data;
+      if(d&&d.data) return "data:"+(d.mimeType||d.mime_type||"image/png")+";base64,"+d.data;
+    }
+    var why=(json&&json.promptFeedback&&json.promptFeedback.blockReason)||(cands[0]&&cands[0].finishReason)||"";
+    throw new Error("কোনো ছবি পাওয়া যায়নি"+(why?" ("+why+")":"")+". প্রম্পট বদলে আবার চেষ্টা করুন।");
+  }
+
+  function addPlaceholder(){
+    var c=document.createElement("div"); c.className="card";
+    c.innerHTML='<div class="ph"><div class="spin" aria-label="তৈরি হচ্ছে"></div></div>';
+    $("results").prepend(c);
+    return c;
+  }
+  function fillCard(c,url,n){
+    c.innerHTML="";
+    var im=document.createElement("img"); im.src=url; im.alt="তৈরি ছবি";
+    var bar=document.createElement("div"); bar.className="bar";
+    var dl=document.createElement("button"); dl.type="button"; dl.textContent="ডাউনলোড";
+    dl.onclick=function(){
+      var a=document.createElement("a"); a.href=url; a.download="image-"+Date.now()+"-"+n+".png";
+      document.body.appendChild(a); a.click(); a.remove();
+    };
+    var rf=document.createElement("button"); rf.type="button"; rf.textContent="রেফারেন্স করুন";
+    rf.onclick=function(){
+      var m=/^data:(.*?);base64,(.*)$/.exec(url);
+      if(m && refs.length<3){ refs.push({mime:m[1],data:m[2],url:url}); drawRefs(); status("ছবিটা রেফারেন্সে যোগ হয়েছে।","ok"); }
+      else status("রেফারেন্সে আর জায়গা নেই (সর্বোচ্চ ৩টা)।","err");
+    };
+    bar.appendChild(dl); bar.appendChild(rf);
+    c.appendChild(im); c.appendChild(bar);
+  }
+
+  $("go").onclick = async function(){
+    var key=$("apiKey").value.trim() || load(K_KEY);
+    var model=$("model").value.trim() || DEFAULT_MODEL;
+    var p=$("prompt").value.trim();
+    var idl=$("identity").value.trim();
+    if(!key){ $("settings").open=true; status("আগে সেটিংসে API key বসান।","err"); return; }
+    if(!p){ status("প্রম্পট লিখুন।","err"); return; }
+    var text=(idl? idl+"\n\n" : "")+p;
+    var n=parseInt($("count").value,10), ratio=$("ratio").value;
+    var btn=this; btn.disabled=true; status("ছবি তৈরি হচ্ছে...");
+    var okCount=0, lastErr="";
+    for(var i=0;i<n;i++){
+      var card=addPlaceholder();
+      try{
+        var url=await makeOne(key,model,text,ratio);
+        fillCard(card,url,i+1); okCount++;
+      }catch(e){
+        card.remove(); lastErr=e.message||"অজানা সমস্যা";
+        if(e instanceof TypeError) lastErr="ইন্টারনেট সংযোগে সমস্যা বা অনুরোধ আটকে গেছে।";
+        break;
+      }
+    }
+    btn.disabled=false;
+    if(lastErr) status((okCount?okCount+"টা তৈরি হয়েছে। ":"")+lastErr,"err");
+    else status(okCount+"টা ছবি তৈরি হয়েছে।","ok");
+  };
+})();
+</script>
+</body>
+</html>
