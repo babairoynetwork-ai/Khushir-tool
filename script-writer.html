@@ -7,176 +7,232 @@
 <title>স্ক্রিপ্ট রাইটার · খুশির ঘর</title>
 <style>
 :root{--ink:#202124;--muted:#5f6368;--line:#dadce0;--green:#188038;--pale:#e6f4ea}
-*{box-sizing:border-box}body{margin:0;background:#f8faf8;color:var(--ink);font-family:system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif;line-height:1.6}
-header{background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;font-weight:700;font-size:.95rem}
-main{max-width:600px;margin:14px auto;padding:0 14px 40px}
-.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
-h2{font-size:1rem;margin:0 0 8px}
-.num{display:inline-flex;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:.75rem;align-items:center;justify-content:center;margin-right:6px}
-label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}
-input,textarea{width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;padding:9px;background:#fff;color:var(--ink)}
-textarea{min-height:76px;resize:vertical}
-.chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:.82rem;background:#fff;cursor:pointer;color:var(--ink)}
+*{box-sizing:border-box}body{margin:0;background:#f8faf8;color:var(--ink);font-family:system-ui,'Noto Sans Bengali','Hind Siliguri',sans-serif;line-height:1.65}
+header{background:#fff;border-bottom:1px solid var(--line);padding:10px 14px;font-weight:700;font-size:.95rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+header a{text-decoration:none;color:inherit}
+#gear{border:0;background:var(--pale);border-radius:10px;padding:6px 10px;font-size:1rem;cursor:pointer}
+main{max-width:620px;margin:0 auto;padding:12px 14px 60px}
+.msg{margin:12px 0}
+.me{background:var(--green);color:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;margin-left:18%;white-space:pre-wrap;font-size:.92rem}
+.ai{background:#fff;border:1px solid var(--line);border-radius:16px 16px 16px 4px;padding:12px;margin-right:4%}
+.ai h3{margin:0 0 6px;font-size:.9rem;color:#137333}
+textarea,input{width:100%;font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+#script{min-height:230px;line-height:1.75}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:.82rem;background:#fff;cursor:pointer}
 .chip.on{background:var(--pale);border-color:var(--green);color:#137333;font-weight:700}
-.hook{border:1px dashed var(--green);background:#f3fbf5;border-radius:12px;padding:10px;margin:8px 0;font-size:.92rem;cursor:pointer;display:flex;gap:8px;align-items:flex-start;justify-content:space-between}
-.hook.sel{border-style:solid;background:#e6f4ea}
-.hook small{display:block;color:#137333;font-weight:700;font-size:.72rem}
-.hook .re{border:0;background:transparent;font-size:1.1rem;padding:2px 6px;cursor:pointer}
 button{border:0;border-radius:10px;padding:11px 14px;font:inherit;font-weight:700;cursor:pointer}
 .p{background:var(--green);color:#fff}.s{background:var(--pale);color:#137333}
-button:disabled{opacity:.45}
+button:disabled{opacity:.5}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.meter{height:8px;background:#eee;border-radius:9px;overflow:hidden;margin-top:8px}.meter i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
-.meter.over i{background:#d93025}
-.hint{font-size:.78rem;color:var(--muted);margin:4px 0 0}
+.hook{border:1px dashed var(--green);background:#f3fbf5;border-radius:12px;padding:10px;margin:8px 0;cursor:pointer;font-size:.93rem}
+.hook.sel{border-style:solid;background:#d7efde;box-shadow:0 0 0 2px #81c995 inset}
+.hook small{display:block;color:#137333;font-weight:700;font-size:.72rem}
+.hint{font-size:.78rem;color:var(--muted);margin:6px 0 0}
+.err{color:#b3261e;font-size:.85rem;margin-top:8px;white-space:pre-wrap}
+.load{color:var(--muted);font-size:.9rem}
+.load:after{content:'';display:inline-block;width:1em;animation:d 1.2s steps(4,end) infinite}
+@keyframes d{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
+dialog{border:0;border-radius:18px;padding:16px;width:min(92vw,460px)}
+dialog::backdrop{background:#0006}
+label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}
+.final{white-space:pre-wrap;background:#fffef5;border:1px solid #f0e6a8;border-radius:12px;padding:12px;line-height:1.8}
 </style>
 </head>
 <body>
-<header><a href="index.html" style="text-decoration:none;color:inherit">← 🏡 খুশির ঘর</a>　/　✍️ স্ক্রিপ্ট রাইটার</header>
-<main>
+<header><a href="index.html">← 🏡 খুশির ঘর　/　✍️ স্ক্রিপ্ট রাইটার</a><button id="gear" title="সেটিং">⚙️</button></header>
 
-<div class="card"><h2><span class="num">১</span>টপিক ও দৈর্ঘ্য</h2>
-  <label for="topic">ভিডিওর টপিক</label>
-  <input id="topic" placeholder="যেমন: সাইকেলের ইতিহাস">
-  <label>ভিডিওর দৈর্ঘ্য</label>
-  <div class="chips" id="lens">
-    <span class="chip" data-s="30">৩০ সেকেন্ড</span>
-    <span class="chip on" data-s="60">১ মিনিট</span>
-    <span class="chip" data-s="120">২ মিনিট</span>
-    <span class="chip" data-s="180">৩ মিনিট</span>
+<main id="chat">
+
+  <div class="msg ai" id="intro">
+    <h3>✍️ স্ক্রিপ্ট রাইটার</h3>
+    আপনার টপিক, গল্প বা অভিজ্ঞতা লিখুন। আমি আগে পুরো স্ক্রিপ্ট লিখব, তারপর সেই স্ক্রিপ্ট ধরে ৩টা হুক দেব। হুক বেছে ঠিক করলে ফাইনাল স্ক্রিপ্ট তৈরি হবে।
+    <label for="story">আপনার গল্প / টপিক / অভিজ্ঞতা</label>
+    <textarea id="story" placeholder="যেমন: একটা মা তাঁর ছেলের জন্য সারাজীবন কষ্ট করেছেন, কিন্তু ছেলে বড় হয়ে..."></textarea>
+    <label>ভিডিওর দৈর্ঘ্য</label>
+    <div class="chips" id="lens">
+      <span class="chip on" data-s="30">৩০ সেকেন্ড</span>
+      <span class="chip" data-s="60">১ মিনিট</span>
+      <span class="chip" data-s="120">২ মিনিট</span>
+      <span class="chip" data-s="180">৩ মিনিট</span>
+    </div>
+    <div class="row"><button class="p" id="go">✨ স্ক্রিপ্ট লিখুন</button></div>
+    <div class="err" id="err1"></div>
   </div>
-</div>
 
-<div class="card"><h2><span class="num">২</span>হুক লাইন বাছুন</h2>
-  <p class="hint" style="margin:0 0 6px">আগে টপিক লিখুন। প্রতিটি কার্ডে চাপলে হুক নিচের স্ক্রিপ্টে বসবে, 🔄 চাপলে একই ধরনের অন্য লাইন আসবে।</p>
-  <div id="hooks"></div>
-</div>
-
-<div class="card"><h2><span class="num">৩</span>স্ক্রিপ্ট সাজান</h2>
-  <label for="hook">🎣 হুক (শুরু)</label>
-  <textarea id="hook" placeholder="উপরে থেকে হুক বাছুন বা নিজে লিখুন"></textarea>
-  <label>📌 মূল অংশ (পয়েন্ট ধরে লিখুন)</label>
-  <div id="points"></div>
-  <button class="s" id="addp" style="margin-top:6px;width:100%">+ আরেকটা পয়েন্ট</button>
-  <label for="end">🔚 শেষ (কল-টু-অ্যাকশন)</label>
-  <textarea id="end" placeholder="ভিডিও ভালো লাগলে ফলো করো..."></textarea>
-  <div class="meter" id="meter"><i></i></div>
-  <p class="hint" id="meterTxt"></p>
-</div>
-
-<div class="card"><h2><span class="num">৪</span>এরপর কী করবেন</h2>
-  <div class="row">
-    <button class="p" id="toSrt">💬 SRT টুলে পাঠান</button>
-    <button class="s" id="copy">কপি করুন</button>
-    <button class="s" id="save">⬇ ফাইল সেভ</button>
-  </div>
-  <p class="hint" id="status" aria-live="polite"></p>
-</div>
+  <div id="step2" hidden></div>
 </main>
+
+<dialog id="dlg">
+  <h3 style="margin:0 0 4px">⚙️ AI সেটিং</h3>
+  <p class="hint" style="margin:0">স্ক্রিপ্ট লিখতে একটা AI কী (key) লাগে। এটা শুধু এই ফোনেই থাকে, অ্যাপের কোডে বা কোথাও আপলোড হয় না।</p>
+  <label for="proxy">সার্ভারের ঠিকানা (থাকলে এটাই আগে চলবে)</label>
+  <input id="proxy" placeholder="https://....workers.dev">
+  <label for="secret">গোপন কোড (ঐচ্ছিক)</label>
+  <input id="secret" placeholder="সার্ভারে যা দিয়েছেন">
+  <label for="keys">নিজের Gemini API key (সার্ভার না থাকলে) (এক লাইনে একটা)</label>
+  <textarea id="keys" style="min-height:90px" placeholder="AIza...&#10;AIza... (দ্বিতীয় key দিলে প্রথমটা শেষ হলে নিজে থেকে এটা চলবে)"></textarea>
+  <p class="hint">বিনামূল্যে key পাবেন: aistudio.google.com → "Get API key"</p>
+  <label for="model">মডেল</label>
+  <input id="model" value="gemini-2.5-flash">
+  <div class="row"><button class="p" id="saveKeys">সেভ করুন</button><button class="s" id="closeDlg">বন্ধ</button></div>
+</dialog>
 
 <script>
 const $=id=>document.getElementById(id);
-let target=60;
+/* সার্ভারের ঠিকানা (Cloudflare Worker) এখানে বসবে। খালি থাকলে ⚙️-এর key ব্যবহার হবে। */
+const PROXY='';
+const APP_SECRET='';
+let target=30, story='', script='', hooks=null, chosen='';
 
-/* ===== হুক টেমপ্লেট ({t} = টপিক) ===== */
-const H={
- 'চমকপ্রদ তথ্য':[
-  '{t} নিয়ে তুমি যা জানো, তার প্রায় সবটাই ভুল!',
-  '{t} সম্পর্কে এই তথ্যটা জানলে তুমি অবাক হয়ে যাবে।',
-  'মাত্র ১টা তথ্য, আর {t} নিয়ে তোমার ধারণা পুরো বদলে যাবে।',
-  '{t}-এর পেছনের সত্যিটা কেউ তোমাকে বলেনি।'],
- 'রহস্য':[
-  '{t}-এর পেছনে লুকিয়ে আছে এক অদ্ভুত রহস্য, যা আজও অনেকে জানে না…',
-  'একটা ছোট ঘটনা থেকেই শুরু হয়েছিল {t}, আর তারপর যা ঘটল…',
-  '{t} নিয়ে একটা প্রশ্নের উত্তর আজও কেউ দিতে পারেনি।',
-  'শেষ পর্যন্ত দেখো, কারণ {t}-এর আসল গল্পটা শেষে আছে।'],
- 'বিতর্কিত দাবি':[
-  '{t}-এর আসল কৃতিত্ব যার প্রাপ্য, তাকে কেউ মনে রাখেনি।',
-  '{t} নিয়ে সবাই যা বলে, সেটা আসলে সত্যি নয়।',
-  '{t} নিয়ে আমাদের যা শেখানো হয়েছে, তার অর্ধেকই ভুল।',
-  '{t} ভালো না খারাপ? উত্তরটা শুনলে তুমি একমত নাও হতে পারো।']
-};
-const idx={};Object.keys(H).forEach(k=>idx[k]=0);
-let selType=null;
+/* ---------- সেটিং ---------- */
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
+$('gear').onclick=()=>{$('proxy').value=ls('kg_proxy');$('secret').value=ls('kg_secret');$('keys').value=ls('kg_keys');$('model').value=ls('kg_model')||'gemini-2.5-flash';$('dlg').showModal()};
+$('closeDlg').onclick=()=>$('dlg').close();
+$('saveKeys').onclick=()=>{ls('kg_proxy',$('proxy').value.trim());ls('kg_secret',$('secret').value.trim());ls('kg_keys',$('keys').value.trim());ls('kg_model',$('model').value.trim()||'gemini-2.5-flash');$('dlg').close()};
 
-function topic(){return $('topic').value.trim()||'এই বিষয়'}
-function renderHooks(){
-  const box=$('hooks');box.innerHTML='';
-  Object.keys(H).forEach(type=>{
-    const line=H[type][idx[type]%H[type].length].replace(/\{t\}/g,topic());
-    const d=document.createElement('div');d.className='hook'+(selType===type?' sel':'');
-    d.innerHTML='<div><small></small><span></span></div><button class="re" title="অন্য লাইন">🔄</button>';
-    d.querySelector('small').textContent=type;
-    d.querySelector('span').textContent=line;
-    d.onclick=()=>{selType=type;$('hook').value=line;renderHooks();update()};
-    d.querySelector('.re').onclick=e=>{e.stopPropagation();idx[type]++;renderHooks()};
-    box.appendChild(d);
-  });
-}
-$('topic').oninput=renderHooks;
-
-/* ===== দৈর্ঘ্য ===== */
-$('lens').onclick=e=>{
-  const c=e.target.closest('.chip');if(!c)return;
-  [...$('lens').children].forEach(x=>x.classList.remove('on'));c.classList.add('on');
-  target=Number(c.dataset.s);update();
-};
-
-/* ===== মূল অংশ ===== */
-function addPoint(v){
-  const t=document.createElement('textarea');
-  t.className='pt';t.style.marginTop='6px';
-  t.placeholder='পয়েন্ট '+($('points').children.length+1)+'...';t.value=v||'';
-  t.oninput=update;$('points').appendChild(t);
-}
-$('addp').onclick=()=>addPoint();
-addPoint();addPoint();
-
-/* ===== পুরো স্ক্রিপ্ট ও মিটার ===== */
-function fullScript(){
-  const parts=[$('hook').value,...[...document.querySelectorAll('.pt')].map(x=>x.value),$('end').value]
-    .map(s=>s.trim()).filter(Boolean);
-  return parts.join('\n');
-}
-function update(){
-  const s=fullScript();
-  const chars=s.replace(/\s/g,'').length;
-  const est=Math.round(chars/13);
-  const pct=Math.min(100,Math.round(est/target*100));
-  $('meter').classList.toggle('over',est>target);
-  $('meter').firstElementChild.style.width=pct+'%';
-  $('meterTxt').textContent='আনুমানিক '+est+' সেকেন্ড / লক্ষ্য '+target+' সেকেন্ড'+(est>target?' — একটু বড় হয়ে গেছে':'');
-}
-['hook','end'].forEach(i=>$(i).oninput=update);
-
-/* ===== SRT টুলে পাঠানো / কপি / সেভ ===== */
-$('toSrt').onclick=()=>{
-  const s=fullScript();
-  if(!s){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
-  try{localStorage.setItem('kg_script',s);localStorage.setItem('kg_target',String(target))}catch(e){}
-  location.href='srt.html';
-};
-$('copy').onclick=async()=>{
-  const s=fullScript();if(!s){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
-  try{
-    if(!navigator.clipboard)throw 0;await navigator.clipboard.writeText(s);
-  }catch(e){
-    const t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';
-    document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}
-    t.remove();if(!ok){$('status').textContent='কপি করা যায়নি।';return}
+/* ---------- Gemini কল (একাধিক key হলে একটার পর একটা) ---------- */
+async function ask(system,user,json){
+  const proxy=(ls('kg_proxy')||PROXY).trim();
+  if(proxy){
+    let perr='';
+    try{
+      const r=await fetch(proxy,{method:'POST',headers:{'Content-Type':'application/json','X-App-Secret':ls('kg_secret')||APP_SECRET},
+        body:JSON.stringify({system,user,json:!!json})});
+      const j=await r.json();
+      if(r.ok&&j.text)return j.text;
+      perr=j.error||('সার্ভার ত্রুটি '+r.status);
+    }catch(e){perr='সার্ভারে পৌঁছানো যায়নি। ইন্টারনেট দেখুন।'}
+    if(!ls('kg_keys').trim())throw new Error(perr);
   }
-  $('status').textContent='স্ক্রিপ্ট কপি হয়েছে ✅';
-};
-$('save').onclick=()=>{
-  const s=fullScript();if(!s){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
-  if(window.AndroidBridge){$('status').textContent=AndroidBridge.saveFile('khushir-ghar-script.txt',s);return}
-  const b=new Blob([s],{type:'text/plain;charset=utf-8'});const u=URL.createObjectURL(b);
-  const a=document.createElement('a');a.href=u;a.download='khushir-ghar-script.txt';
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  const keys=ls('kg_keys').split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!keys.length){throw new Error('AI সার্ভার বা API key সেট করা নেই। ⚙️ থেকে দিন।')}
+  const model=ls('kg_model')||'gemini-2.5-flash';
+  let last='';
+  for(const key of keys){
+    try{
+      const body={systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:[{text:user}]}],
+        generationConfig:Object.assign({temperature:0.9},json?{responseMimeType:'application/json'}:{})};
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',
+        {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)});
+      const j=await r.json();
+      if(!r.ok){last=(j.error&&j.error.message)||('ত্রুটি '+r.status);continue}
+      const t=j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts.map(p=>p.text||'').join('');
+      if(!t){last='AI খালি উত্তর দিয়েছে, আবার চেষ্টা করুন।';continue}
+      return t.trim();
+    }catch(e){last='ইন্টারনেট সংযোগ দেখুন। ('+e.message+')'}
+  }
+  throw new Error(last);
+}
+
+const SYS='তুমি একজন দক্ষ বাংলা ভিডিও (রিল) স্ক্রিপ্ট রাইটার। সহজ, কথ্য, আবেগময় বাংলায় লেখো, যেন ভয়েসওভারে পড়লে স্বাভাবিক শোনায়। কোনো মার্কডাউন, তারকা চিহ্ন, শিরোনাম বা ব্যাখ্যা দেবে না।';
+function words(sec){return Math.round(sec*2.2)}
+
+/* ---------- ধাপ ১: স্ক্রিপ্ট ---------- */
+$('lens').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;
+  [...$('lens').children].forEach(x=>x.classList.remove('on'));c.classList.add('on');target=Number(c.dataset.s)};
+
+$('go').onclick=async()=>{
+  story=$('story').value.trim();
+  if(!story){$('err1').textContent='আগে গল্প বা টপিক লিখুন।';return}
+  $('err1').textContent='';$('go').disabled=true;$('go').textContent='লিখছি...';
+  try{
+    script=await ask(SYS,
+      'নিচের গল্প/অভিজ্ঞতা/টপিক থেকে প্রায় '+target+' সেকেন্ডের ভয়েসওভার স্ক্রিপ্ট লেখো (মোটামুটি '+words(target)+' শব্দ)।\n'+
+      'নিয়ম: ছোট ছোট লাইন, প্রতি লাইনে একটা ভাব। হুক বা চমকপ্রদ শুরু আলাদাভাবে পরে বসবে, তাই তুমি সরাসরি গল্পের মূল অংশ দিয়ে শুরু করো এবং শেষে একটা ছোট আবেগময় সমাপ্তি দাও। শুধু স্ক্রিপ্টের লেখা দাও।\n\nগল্প/টপিক:\n'+story);
+    showScript();
+  }catch(e){$('err1').textContent=e.message}
+  $('go').disabled=false;$('go').textContent='✨ স্ক্রিপ্ট লিখুন';
 };
 
-renderHooks();update();
+function showScript(){
+  const s=$('step2');s.hidden=false;
+  s.innerHTML='';
+  const me=document.createElement('div');me.className='msg me';me.textContent=story;
+  const a=document.createElement('div');a.className='msg ai';
+  a.innerHTML='<h3>📝 আপনার স্ক্রিপ্ট</h3><textarea id="script"></textarea>'+
+    '<p class="hint">লেখাটা এখানেই হাতে বদলাতে পারেন।</p>'+
+    '<label for="fb">কী বদলাতে চান? (ঐচ্ছিক)</label><input id="fb" placeholder="যেমন: আরেকটু ছোট করো / আরও আবেগ দাও">'+
+    '<div class="row"><button class="s" id="redo">🔄 আবার লিখুন</button><button class="p" id="mkHook">🎣 এই স্ক্রিপ্টের হুক দেখান</button></div>'+
+    '<div class="err" id="err2"></div>';
+  s.append(me,a);
+  $('script').value=script;
+  $('script').oninput=()=>{script=$('script').value;if(hooks){hooks=null;chosen='';const h=$('hookBox');if(h)h.remove()}};
+  $('redo').onclick=redo;$('mkHook').onclick=makeHooks;
+  a.scrollIntoView({behavior:'smooth'});
+}
+
+async function redo(){
+  const fb=$('fb').value.trim();
+  $('err2').textContent='';$('redo').disabled=true;$('redo').textContent='লিখছি...';
+  try{
+    script=await ask(SYS,
+      'এই গল্প/টপিক থেকে আগে একটা স্ক্রিপ্ট লেখা হয়েছে। এবার সেটা নতুন করে লেখো (প্রায় '+target+' সেকেন্ড, মোটামুটি '+words(target)+' শব্দ), হুক ছাড়া, সরাসরি মূল অংশ দিয়ে শুরু করে। শুধু স্ক্রিপ্ট দাও।\n\nগল্প/টপিক:\n'+story+
+      '\n\nআগের স্ক্রিপ্ট:\n'+$('script').value+(fb?'\n\nবদলানোর নির্দেশ: '+fb:''));
+    $('script').value=script;hooks=null;chosen='';const h=$('hookBox');if(h)h.remove();$('fb').value='';
+  }catch(e){$('err2').textContent=e.message}
+  $('redo').disabled=false;$('redo').textContent='🔄 আবার লিখুন';
+}
+
+/* ---------- ধাপ ২: ৩টা হুক ---------- */
+async function makeHooks(){
+  script=$('script').value.trim();
+  if(!script){$('err2').textContent='স্ক্রিপ্ট খালি।';return}
+  $('err2').textContent='';$('mkHook').disabled=true;$('mkHook').textContent='হুক বানাচ্ছি...';
+  try{
+    const t=await ask(SYS,
+      'নিচের স্ক্রিপ্টটা পড়ে এর জন্য ভিডিওর শুরুর ৩টা আলাদা ধরনের হুক লাইন লেখো। প্রতিটা ১ বা ২ বাক্যের, দর্শককে প্রথম ৩ সেকেন্ডেই আটকে দেওয়ার মতো, স্ক্রিপ্টের গল্পের সাথে মিলিয়ে।\n'+
+      'ধরন: shock = চমকপ্রদ তথ্য বা বাক্য; mystery = রহস্য/কৌতূহল জাগানো; controversy = বিতর্কিত বা সাহসী দাবি।\n'+
+      'শুধু এই JSON দাও: {"shock":"...","mystery":"...","controversy":"..."}\n\nস্ক্রিপ্ট:\n'+script,true);
+    const j=JSON.parse(t.replace(/^```json|```$/g,'').trim());
+    hooks=[['চমকপ্রদ তথ্য',j.shock],['রহস্য',j.mystery],['বিতর্কিত দাবি',j.controversy]].filter(x=>x[1]);
+    if(!hooks.length)throw new Error('হুক পাওয়া যায়নি, আবার চেষ্টা করুন।');
+    showHooks();
+  }catch(e){$('err2').textContent=e instanceof SyntaxError?'AI-এর উত্তর বোঝা যায়নি, আবার চাপুন।':e.message}
+  $('mkHook').disabled=false;$('mkHook').textContent='🎣 এই স্ক্রিপ্টের হুক দেখান';
+}
+
+function showHooks(){
+  let box=$('hookBox');if(box)box.remove();
+  box=document.createElement('div');box.id='hookBox';box.className='msg ai';
+  box.innerHTML='<h3>🎣 ৩টা হুক, একটা বেছে নিন</h3><div id="hl"></div>'+
+    '<div class="row"><button class="s" id="reHook">🔄 অন্য হুক</button><button class="p" id="fin" disabled>✅ ঠিক আছে, ফাইনাল করুন</button></div><div class="err" id="err3"></div>';
+  $('step2').appendChild(box);
+  const hl=$('hl');
+  hooks.forEach(([type,line])=>{
+    const d=document.createElement('div');d.className='hook';
+    d.innerHTML='<small></small><span></span>';d.firstChild.textContent=type;d.lastChild.textContent=line;
+    d.onclick=()=>{chosen=line;[...hl.children].forEach(x=>x.classList.remove('sel'));d.classList.add('sel');$('fin').disabled=false};
+    hl.appendChild(d);
+  });
+  $('reHook').onclick=()=>{$('mkHook').click()};
+  $('fin').onclick=finalize;
+  box.scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- ধাপ ৩: ফাইনাল ---------- */
+function finalize(){
+  let f=$('finalBox');if(f)f.remove();
+  const full=chosen.trim()+'\n'+$('script').value.trim();
+  f=document.createElement('div');f.id='finalBox';f.className='msg ai';
+  f.innerHTML='<h3>🎉 ফাইনাল স্ক্রিপ্ট তৈরি</h3><div class="final" id="fin2"></div>'+
+    '<div class="row"><button class="p" id="toSrt">💬 SRT টুলে পাঠান</button><button class="s" id="copy">কপি করুন</button><button class="s" id="save">⬇ ফাইল সেভ</button></div><p class="hint" id="st"></p>';
+  $('step2').appendChild(f);$('fin2').textContent=full;
+  $('toSrt').onclick=()=>{ls('kg_script',full);ls('kg_target',String(target));location.href='srt.html'};
+  $('copy').onclick=async()=>{
+    try{if(!navigator.clipboard)throw 0;await navigator.clipboard.writeText(full)}
+    catch(e){const t=document.createElement('textarea');t.value=full;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();
+      let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();if(!ok){$('st').textContent='কপি করা যায়নি।';return}}
+    $('st').textContent='কপি হয়েছে ✅';
+  };
+  $('save').onclick=()=>{
+    if(window.AndroidBridge){$('st').textContent=AndroidBridge.saveFile('khushir-ghar-script.txt',full);return}
+    const b=new Blob([full],{type:'text/plain;charset=utf-8'});const u=URL.createObjectURL(b);
+    const a=document.createElement('a');a.href=u;a.download='khushir-ghar-script.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);
+  };
+  f.scrollIntoView({behavior:'smooth'});
+}
 </script>
 </body>
 </html>
