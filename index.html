@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="bn">
 <head>
@@ -13,7 +14,7 @@ body{margin:0;background:#f8faf8;color:var(--ink);font-family:"Noto Sans Bengali
 .top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
 .logo{width:32px;height:32px;border-radius:9px;background:#81c995;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
 .top b{font-size:1.05rem;line-height:1.7}
-
+ 
 /* স্লাইডার */
 .sl{margin:12px 14px 0;border-radius:18px;overflow:hidden;position:relative;height:160px;background:#ddd}
 .track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
@@ -21,10 +22,10 @@ body{margin:0;background:#f8faf8;color:var(--ink);font-family:"Noto Sans Bengali
 .slide{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:flex-end;padding:14px;color:#fff;font-weight:700;font-size:1.05rem;background-size:cover;background-position:center;text-shadow:0 1px 4px #0008}
 .dots{position:absolute;bottom:8px;right:12px;display:flex;gap:5px}
 .dots i{width:6px;height:6px;border-radius:50%;background:#fff7}.dots i.on{background:#fff}
-
+ 
 .wel{text-align:center;margin:18px 14px 4px}
 .wel h1{font-size:1.25rem;margin:0;line-height:1.5}.wel p{margin:2px 0 0;color:var(--mute);font-size:.82rem}
-
+ 
 /* ব্লগ */
 #blogBox{margin-top:14px}
 .bh{font-weight:700;font-size:.92rem;margin:0 14px 6px}
@@ -34,7 +35,7 @@ body{margin:0;background:#f8faf8;color:var(--ink);font-family:"Noto Sans Bengali
 .bt a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.82rem;width:220px;white-space:normal;color:inherit;text-decoration:none;flex:none}
 .bt a small{display:block;color:var(--g);font-weight:700;font-size:.68rem}
 @keyframes mq{to{transform:translateX(-50%)}}
-
+ 
 .sec{margin:18px 14px 8px;font-weight:700;font-size:.95rem}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px}
 .t{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;color:inherit;text-decoration:none}
@@ -43,7 +44,7 @@ a.t:active{background:#f1faf3;border-color:#81c995}
 .t b{display:block;font-size:.85rem;margin-top:6px}.t small{color:var(--mute);font-size:.7rem}
 .t.soon{opacity:.55;border-style:dashed}
 .foot{text-align:center;font-size:.72rem;color:var(--mute);margin:22px 14px 0}
-
+ 
 /* বটম বার */
 .bar{position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:560px;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 10px 10px;gap:6px;z-index:9}
 .bar a{flex:1;text-align:center;font-size:.68rem;color:var(--mute);padding:4px 0;text-decoration:none}
@@ -54,34 +55,35 @@ a.t:active{background:#f1faf3;border-color:#81c995}
 <body>
 <div class="wrap">
   <div class="top"><div class="logo">🏡</div><b>খুশির ঘর</b></div>
-
+ 
   <div class="sl" id="sl"><div class="track" id="track"></div><div class="dots" id="dots"></div></div>
-
+ 
   <div class="wel"><h1>Welcome to Khushir Ghar</h1><p>একটু খুশি, একটু সহজ, সব টুল একসাথে</p></div>
-
+ 
   <div id="blogBox" hidden>
     <div class="bh">📰 নতুন ব্লগ পোস্ট</div>
     <div class="bview" id="bview"><div class="bt" id="bt"></div></div>
   </div>
-
+ 
   <div class="sec" id="tools">🛠️ টুলস</div>
   <div class="grid">
     <a class="t" href="video-maker.html"><div class="ic">🎬</div><b>মোশন ভিডিও মেকার</b><small>কোড থেকে MP4</small></a>
     <a class="t" href="srt.html"><div class="ic">💬</div><b>SRT সাবটাইটেল</b><small>স্ক্রিপ্ট থেকে SRT</small></a>
     <a class="t" href="script-writer.html"><div class="ic">✍️</div><b>স্ক্রিপ্ট রাইটার</b><small>হুক বেছে স্ক্রিপ্ট</small></a>
+    <a class="t" href="image-generator.html"><div class="ic">🖼️</div><b>ইমেজ জেনারেটর</b><small>Gemini দিয়ে ছবি</small></a>
     <a class="t" href="https://labs.google/fx/tools/flow"><div class="ic">✨</div><b>AI Image Studio</b><small>Google Flow</small></a>
     <div class="t soon"><div class="ic">👤</div><b>চরিত্র পরিচয়</b><small>শীঘ্রই আসছে</small></div>
     <div class="t soon"><div class="ic">🔒</div><b>স্টোরি লক চেকার</b><small>শীঘ্রই আসছে</small></div>
   </div>
   <div class="foot">সব টুল আপনার ফোন/ব্রাউজারেই চলে, আপনার লেখা কোনো সার্ভারে যায় না।</div>
 </div>
-
+ 
 <div class="bar">
   <a class="home" href="#" id="bHome"><span>🏠</span>হোম</a>
   <a href="#tools"><span>🛠️</span>টুলস</a>
   <a href="#" id="bBlog"><span>📰</span>ব্লগ</a>
 </div>
-
+ 
 <script>
 /* ============ এখানে বদলান ============
    SLIDES  : ছবির ফাইলের নাম (repo-তে একই জায়গায় আপলোড করুন), সর্বোচ্চ ১০টা। খালি রাখলে রঙিন কার্ড দেখাবে।
@@ -95,7 +97,7 @@ const SITE='';
 const BLOGS=[
   // {title:'ভিডিওতে বাংলা ক্যাপশন কীভাবে দেবেন', url:'https://example.com/post-1'},
 ];
-
+ 
 /* ---------- স্লাইডার ---------- */
 const defaults=[
   {bg:'linear-gradient(135deg,#34a853,#188038)',title:'সব টুল এক জায়গায়'},
@@ -115,7 +117,7 @@ track.addEventListener('scroll',()=>{
   [...dots.children].forEach((k,j)=>k.classList.toggle('on',j===i));cur=i;
 });
 if(slides.length>1)setInterval(()=>go(cur+1),3500);
-
+ 
 /* ---------- ব্লগ ---------- */
 function showBlogs(list){
   list=list.slice(0,20);
@@ -145,7 +147,7 @@ function showBlogs(list){
   }
   showBlogs(BLOGS);
 })();
-
+ 
 /* ---------- বটম বার ---------- */
 document.getElementById('bHome').onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})};
 document.getElementById('bBlog').onclick=e=>{e.preventDefault();
@@ -156,3 +158,4 @@ document.getElementById('bBlog').onclick=e=>{e.preventDefault();
 </script>
 </body>
 </html>
+ 
