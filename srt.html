@@ -66,6 +66,20 @@ button:disabled{opacity:.45}
 <script>
 const $=id=>document.getElementById(id);
 let audioDur=0;
+try{
+  let got=false;
+  if(location.hash.length>1){
+    const o=JSON.parse(decodeURIComponent(location.hash.slice(1)));
+    if(o.s){$('script').value=o.s;got=true}
+    if(o.t)$('total').value=o.t;
+    try{history.replaceState(null,'',location.pathname)}catch(_){}
+  }
+  if(!got){
+    const sc=localStorage.getItem('kg_script'),tg=localStorage.getItem('kg_target');
+    if(sc){$('script').value=sc;localStorage.removeItem('kg_script')}
+    if(tg){$('total').value=tg;localStorage.removeItem('kg_target')}
+  }
+}catch(e){}
 
 $('audio').onchange=e=>{
   const f=e.target.files[0];audioDur=0;
@@ -115,7 +129,7 @@ function buildCaptions(raw,max,linesPer){
 }
 
 $('make').onclick=()=>{
-  const raw=$('script').value.trim();
+  const raw=$('script').value.replace(/\[[^\]]*\]/g,'').replace(/[‹›]/g,'').trim();
   if(!raw){$('status').textContent='আগে স্ক্রিপ্ট লিখুন।';return}
   const max=Math.max(8,Number($('maxchars').value)||32);
   const linesPer=Math.min(3,Math.max(1,Number($('lines').value)||1));

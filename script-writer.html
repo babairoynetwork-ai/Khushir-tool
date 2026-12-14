@@ -75,7 +75,7 @@ label{display:block;font-weight:600;font-size:.85rem;margin:10px 0 4px}
   <textarea id="keys" style="min-height:90px" placeholder="AIza...&#10;AIza... (দ্বিতীয় key দিলে প্রথমটা শেষ হলে নিজে থেকে এটা চলবে)"></textarea>
   <p class="hint">বিনামূল্যে key পাবেন: aistudio.google.com → "Get API key"</p>
   <label for="model">মডেল</label>
-  <input id="model" value="gemini-2.5-flash">
+  <input id="model" value="gemini-3.5-flash-lite">
   <div class="row"><button class="p" id="saveKeys">সেভ করুন</button><button class="s" id="closeDlg">বন্ধ</button></div>
 </dialog>
 
@@ -87,10 +87,10 @@ const APP_SECRET='';
 let target=30, story='', script='', hooks=null, chosen='';
 
 /* ---------- সেটিং ---------- */
-function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){return ''}}
-$('gear').onclick=()=>{$('proxy').value=ls('kg_proxy');$('secret').value=ls('kg_secret');$('keys').value=ls('kg_keys');$('model').value=ls('kg_model')||'gemini-2.5-flash';$('dlg').showModal()};
+function ls(k,v){try{if(v===undefined){const x=localStorage.getItem(k)||'';return (k==='kg_model'&&x==='gemini-2.5-flash')?'':x}localStorage.setItem(k,v)}catch(e){return ''}}
+$('gear').onclick=()=>{$('proxy').value=ls('kg_proxy');$('secret').value=ls('kg_secret');$('keys').value=ls('kg_keys');$('model').value=ls('kg_model')||'gemini-3.5-flash-lite';$('dlg').showModal()};
 $('closeDlg').onclick=()=>$('dlg').close();
-$('saveKeys').onclick=()=>{ls('kg_proxy',$('proxy').value.trim());ls('kg_secret',$('secret').value.trim());ls('kg_keys',$('keys').value.trim());ls('kg_model',$('model').value.trim()||'gemini-2.5-flash');$('dlg').close()};
+$('saveKeys').onclick=()=>{ls('kg_proxy',$('proxy').value.trim());ls('kg_secret',$('secret').value.trim());ls('kg_keys',$('keys').value.trim());ls('kg_model',$('model').value.trim()||'gemini-3.5-flash-lite');$('dlg').close()};
 
 /* ---------- Gemini কল (একাধিক key হলে একটার পর একটা) ---------- */
 async function ask(system,user,json){
@@ -108,7 +108,7 @@ async function ask(system,user,json){
   }
   const keys=ls('kg_keys').split('\n').map(s=>s.trim()).filter(Boolean);
   if(!keys.length){throw new Error('AI সার্ভার বা API key সেট করা নেই। ⚙️ থেকে দিন।')}
-  const model=ls('kg_model')||'gemini-2.5-flash';
+  const model=ls('kg_model')||'gemini-3.5-flash-lite';
   let last='';
   for(const key of keys){
     try{
@@ -126,7 +126,13 @@ async function ask(system,user,json){
   throw new Error(last);
 }
 
-const SYS='তুমি একজন দক্ষ বাংলা ভিডিও (রিল) স্ক্রিপ্ট রাইটার। সহজ, কথ্য, আবেগময় বাংলায় লেখো, যেন ভয়েসওভারে পড়লে স্বাভাবিক শোনায়। কোনো মার্কডাউন, তারকা চিহ্ন, শিরোনাম বা ব্যাখ্যা দেবে না।';
+const SYS='তুমি একজন দক্ষ বাংলা ভিডিও (রিল) স্ক্রিপ্ট রাইটার ও ভয়েস ডিরেক্টর। সহজ, কথ্য, আবেগময় বাংলায় লেখো, যেন ভয়েসওভারে পড়লে স্বাভাবিক শোনায়। কোনো মার্কডাউন, তারকা চিহ্ন বা শিরোনাম দেবে না।';
+const DIR='অভিনয়-নির্দেশ লেখার নিয়ম (খুব জরুরি): স্ক্রিপ্টের ভেতরেই ভয়েসআর্টিস্টের জন্য নির্দেশ দাও।\n'+
+ '- নির্দেশ সবসময় চৌকো ব্র্যাকেটে [ ] লেখো। যেমন: [ধীরে, গলা ভারী], [বিরতি ২ সেকেন্ড], [নিঃশ্বাস নিন], [গলা কাঁপবে], [জোরে ও দৃঢ়], [ফিসফিস করে], [কান্না চেপে], [হালকা হাসি], [গতি বাড়াও], [থেমে যান]।\n'+
+ '- প্রতিটি অংশের শুরুতে আবেগের নির্দেশ দাও (দুঃখ, রাগ, আশা, অনুশোচনা ইত্যাদি) এবং কোথায় থামতে, কোথায় নিঃশ্বাস নিতে, কোথায় গলা চড়াতে বা নামাতে হবে তা বসাও।\n'+
+ '- যে শব্দে বিশেষ জোর দিতে হবে সেটা ‹ › চিহ্নের মধ্যে লেখো। যেমন: আমি তো ‹কিছুই› চাইনি।\n'+
+ '- ছোট বিরতির জন্য … ব্যবহার করো।\n'+
+ '- ব্র্যাকেটের নির্দেশ শব্দসংখ্যায় গুনবে না।\n';
 function words(sec){return Math.round(sec*2.2)}
 
 /* ---------- ধাপ ১: স্ক্রিপ্ট ---------- */
@@ -140,7 +146,7 @@ $('go').onclick=async()=>{
   try{
     script=await ask(SYS,
       'নিচের গল্প/অভিজ্ঞতা/টপিক থেকে প্রায় '+target+' সেকেন্ডের ভয়েসওভার স্ক্রিপ্ট লেখো (মোটামুটি '+words(target)+' শব্দ)।\n'+
-      'নিয়ম: ছোট ছোট লাইন, প্রতি লাইনে একটা ভাব। হুক বা চমকপ্রদ শুরু আলাদাভাবে পরে বসবে, তাই তুমি সরাসরি গল্পের মূল অংশ দিয়ে শুরু করো এবং শেষে একটা ছোট আবেগময় সমাপ্তি দাও। শুধু স্ক্রিপ্টের লেখা দাও।\n\nগল্প/টপিক:\n'+story);
+      'নিয়ম: ছোট ছোট লাইন, প্রতি লাইনে একটা ভাব। হুক বা চমকপ্রদ শুরু আলাদাভাবে পরে বসবে, তাই তুমি সরাসরি গল্পের মূল অংশ দিয়ে শুরু করো এবং শেষে একটা ছোট আবেগময় সমাপ্তি দাও। শুধু স্ক্রিপ্ট দাও।\n'+DIR+'\nগল্প/টপিক:\n'+story);
     showScript();
   }catch(e){$('err1').textContent=e.message}
   $('go').disabled=false;$('go').textContent='✨ স্ক্রিপ্ট লিখুন';
@@ -152,7 +158,7 @@ function showScript(){
   const me=document.createElement('div');me.className='msg me';me.textContent=story;
   const a=document.createElement('div');a.className='msg ai';
   a.innerHTML='<h3>📝 আপনার স্ক্রিপ্ট</h3><textarea id="script"></textarea>'+
-    '<p class="hint">লেখাটা এখানেই হাতে বদলাতে পারেন।</p>'+
+    '<p class="hint">[ ] ব্র্যাকেটে আছে পড়ার নির্দেশ (আবেগ, বিরতি, নিঃশ্বাস), ‹ › চিহ্নে জোরের শব্দ। SRT-তে এগুলো বাদ গিয়ে শুধু কথা যাবে। লেখাটা এখানেই হাতে বদলাতে পারেন।</p>'+
     '<label for="fb">কী বদলাতে চান? (ঐচ্ছিক)</label><input id="fb" placeholder="যেমন: আরেকটু ছোট করো / আরও আবেগ দাও">'+
     '<div class="row"><button class="s" id="redo">🔄 আবার লিখুন</button><button class="p" id="mkHook">🎣 এই স্ক্রিপ্টের হুক দেখান</button></div>'+
     '<div class="err" id="err2"></div>';
@@ -168,7 +174,7 @@ async function redo(){
   $('err2').textContent='';$('redo').disabled=true;$('redo').textContent='লিখছি...';
   try{
     script=await ask(SYS,
-      'এই গল্প/টপিক থেকে আগে একটা স্ক্রিপ্ট লেখা হয়েছে। এবার সেটা নতুন করে লেখো (প্রায় '+target+' সেকেন্ড, মোটামুটি '+words(target)+' শব্দ), হুক ছাড়া, সরাসরি মূল অংশ দিয়ে শুরু করে। শুধু স্ক্রিপ্ট দাও।\n\nগল্প/টপিক:\n'+story+
+      'এই গল্প/টপিক থেকে আগে একটা স্ক্রিপ্ট লেখা হয়েছে। এবার সেটা নতুন করে লেখো (প্রায় '+target+' সেকেন্ড, মোটামুটি '+words(target)+' শব্দ), হুক ছাড়া, সরাসরি মূল অংশ দিয়ে শুরু করে। শুধু স্ক্রিপ্ট দাও।\n'+DIR+'\nগল্প/টপিক:\n'+story+
       '\n\nআগের স্ক্রিপ্ট:\n'+$('script').value+(fb?'\n\nবদলানোর নির্দেশ: '+fb:''));
     $('script').value=script;hooks=null;chosen='';const h=$('hookBox');if(h)h.remove();$('fb').value='';
   }catch(e){$('err2').textContent=e.message}
@@ -182,7 +188,7 @@ async function makeHooks(){
   $('err2').textContent='';$('mkHook').disabled=true;$('mkHook').textContent='হুক বানাচ্ছি...';
   try{
     const t=await ask(SYS,
-      'নিচের স্ক্রিপ্টটা পড়ে এর জন্য ভিডিওর শুরুর ৩টা আলাদা ধরনের হুক লাইন লেখো। প্রতিটা ১ বা ২ বাক্যের, দর্শককে প্রথম ৩ সেকেন্ডেই আটকে দেওয়ার মতো, স্ক্রিপ্টের গল্পের সাথে মিলিয়ে।\n'+
+      'নিচের স্ক্রিপ্টটা পড়ে এর জন্য ভিডিওর শুরুর ৩টা আলাদা ধরনের হুক লাইন লেখো। প্রতিটা ১ বা ২ বাক্যের, দর্শককে প্রথম ৩ সেকেন্ডেই আটকে দেওয়ার মতো, স্ক্রিপ্টের গল্পের সাথে মিলিয়ে। প্রতিটা হুকের শুরুতে একটা [নির্দেশ] দাও (যেমন [ধীরে, গলা ভারী] বা [জোরে ও দৃঢ়]) এবং জোরের শব্দ ‹ › চিহ্নে লেখো।\n'+
       'ধরন: shock = চমকপ্রদ তথ্য বা বাক্য; mystery = রহস্য/কৌতূহল জাগানো; controversy = বিতর্কিত বা সাহসী দাবি।\n'+
       'শুধু এই JSON দাও: {"shock":"...","mystery":"...","controversy":"..."}\n\nস্ক্রিপ্ট:\n'+script,true);
     const j=JSON.parse(t.replace(/^```json|```$/g,'').trim());
@@ -212,20 +218,32 @@ function showHooks(){
 }
 
 /* ---------- ধাপ ৩: ফাইনাল ---------- */
+function cleanText(t){
+  return t.replace(/\[[^\]]*\]/g,'').replace(/[‹›]/g,'')
+    .replace(/[ \t]+\n/g,'\n').replace(/\n{2,}/g,'\n').replace(/ {2,}/g,' ').trim();
+}
+async function copyText(txt,msgEl,ok){
+  try{if(!navigator.clipboard)throw 0;await navigator.clipboard.writeText(txt)}
+  catch(e){const t=document.createElement('textarea');t.value=txt;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();
+    let done=false;try{done=document.execCommand('copy')}catch(_){}t.remove();if(!done){msgEl.textContent='কপি করা যায়নি।';return}}
+  msgEl.textContent=ok;
+}
 function finalize(){
   let f=$('finalBox');if(f)f.remove();
   const full=chosen.trim()+'\n'+$('script').value.trim();
+  const clean=cleanText(full);
   f=document.createElement('div');f.id='finalBox';f.className='msg ai';
-  f.innerHTML='<h3>🎉 ফাইনাল স্ক্রিপ্ট তৈরি</h3><div class="final" id="fin2"></div>'+
-    '<div class="row"><button class="p" id="toSrt">💬 SRT টুলে পাঠান</button><button class="s" id="copy">কপি করুন</button><button class="s" id="save">⬇ ফাইল সেভ</button></div><p class="hint" id="st"></p>';
+  f.innerHTML='<h3>🎉 ফাইনাল স্ক্রিপ্ট (পড়ার নির্দেশ সহ)</h3><div class="final" id="fin2"></div>'+
+    '<div class="row"><button class="p" id="toSrt">💬 SRT টুলে পাঠান</button></div>'+
+    '<div class="row"><button class="s" id="copy">কপি (নির্দেশ সহ)</button><button class="s" id="copyClean">কপি (শুধু কথা)</button><button class="s" id="save">⬇ ফাইল সেভ</button></div>'+
+    '<p class="hint">"SRT টুলে পাঠান" চাপলে শুধু কথাগুলো (নির্দেশ বাদে) SRT টুলের বক্সে নিজে বসে যাবে।</p><p class="hint" id="st"></p>';
   $('step2').appendChild(f);$('fin2').textContent=full;
-  $('toSrt').onclick=()=>{ls('kg_script',full);ls('kg_target',String(target));location.href='srt.html'};
-  $('copy').onclick=async()=>{
-    try{if(!navigator.clipboard)throw 0;await navigator.clipboard.writeText(full)}
-    catch(e){const t=document.createElement('textarea');t.value=full;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();
-      let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();if(!ok){$('st').textContent='কপি করা যায়নি।';return}}
-    $('st').textContent='কপি হয়েছে ✅';
+  $('toSrt').onclick=()=>{
+    ls('kg_script',clean);ls('kg_target',String(target));
+    location.href='srt.html#'+encodeURIComponent(JSON.stringify({s:clean,t:target}));
   };
+  $('copy').onclick=()=>copyText(full,$('st'),'নির্দেশ সহ কপি হয়েছে ✅');
+  $('copyClean').onclick=()=>copyText(clean,$('st'),'শুধু কথা কপি হয়েছে ✅');
   $('save').onclick=()=>{
     if(window.AndroidBridge){$('st').textContent=AndroidBridge.saveFile('khushir-ghar-script.txt',full);return}
     const b=new Blob([full],{type:'text/plain;charset=utf-8'});const u=URL.createObjectURL(b);
