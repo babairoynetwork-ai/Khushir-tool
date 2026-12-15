@@ -31,7 +31,7 @@ dialog form{display:grid;gap:10px}
 </style>
 </head>
 <body>
-<header><div class="w"><a href="index.html" style="color:#fff;display:inline-block;padding:6px 0">← খুশির ঘর</a><h1>প্রম্পট ঘর</h1><div>এক চাপে কপি, চ্যাটে পেস্ট</div>
+<header><div class="w"><div style="display:flex;justify-content:space-between;align-items:center"><a href="index.html" style="color:#fff;padding:6px 0">← খুশির ঘর</a><button id="ref" type="button" style="border-color:#fff;border-radius:99px">↻ রিফ্রেশ</button></div><h1>প্রম্পট ঘর</h1><div>এক চাপে কপি, চ্যাটে পেস্ট</div>
 <input id="q" type="search" placeholder="প্রম্পট খুঁজুন…" aria-label="প্রম্পট খুঁজুন" style="margin-top:12px"></div></header>
 <main class="w">
 <div id="cats"></div>
@@ -131,17 +131,23 @@ $('send').onclick=publish;
 $('unlink').onclick=()=>{token='';status='';try{localStorage.removeItem('promptGhorToken')}catch(e){}render()};
 $('reset').onclick=()=>{if(confirm('আপলোড না করা বদলগুলো মুছে যাবে। ঠিক আছে?')){try{localStorage.removeItem('promptGhor')}catch(e){}location.reload()}};
 async function load(){
- let draft=null;
+ let draft=null,ok=false;
  if(admin)try{const s=JSON.parse(localStorage.getItem('promptGhor'));if(Array.isArray(s))draft=s}catch(e){}
- try{if(admin)online=(await readRemote()).list;else{const r=await fetch('https://raw.githubusercontent.com/babairoynetwork-ai/Khushir-tool/main/prompts.json',{cache:'no-store'});
+ try{if(admin)online=(await readRemote()).list;else{const r=await fetch('https://raw.githubusercontent.com/babairoynetwork-ai/Khushir-tool/main/prompts.json?t='+Date.now(),{cache:'no-store'});
   if(r.status===404)online=[];else{if(!r.ok)throw 0;online=await r.json();if(!Array.isArray(online))throw 0}}
-  msg=''}
+  msg='';ok=true}
  catch(e){msg='প্রম্পট লোড হয়নি। ইন্টারনেট দেখে পেজ রিফ্রেশ করুন।'}
- data=draft||(online?online.slice():[]);
+ data=draft||(online?online.slice():data);
  // অনলাইন তালিকা না পেলে যোগ/ডাউনলোড বন্ধ, নইলে পুরোনো প্রম্পট হারাতে পারে
  if(admin&&(online||draft)){$('add').hidden=$('pub').hidden=false}
  render();
+ return ok;
 }
+$('ref').onclick=async()=>{
+ const b=$('ref');b.disabled=true;b.textContent='আনছে…';
+ b.textContent=await load()?'✓ হয়েছে':'⚠ হয়নি';
+ setTimeout(()=>{b.textContent='↻ রিফ্রেশ';b.disabled=false},1500);
+};
 load();
 </script>
 </body>
