@@ -38,7 +38,11 @@ dialog form{display:grid;gap:10px}
 <button id="add" class="main" hidden style="width:100%;margin-bottom:12px">+ নতুন প্রম্পট যোগ করুন</button>
 <div id="list"></div>
 <div id="pub" hidden style="margin-top:16px"><p id="state" role="status"></p>
-<div class="row"><button id="exp" class="main">prompts.json ডাউনলোড</button><button id="reset">অনলাইনেরটা আনুন</button></div></div>
+<div id="connect"><p>সেভ করলেই সবার কাছে পৌঁছাতে একবার GitHub টোকেন বসান।</p>
+<input id="tok" type="password" autocomplete="off" placeholder="GitHub টোকেন পেস্ট করুন" aria-label="GitHub টোকেন">
+<button id="link" class="main" style="width:100%;margin-top:8px">যুক্ত করুন</button></div>
+<div class="row" style="margin-top:8px"><button id="send" class="main">এখনই প্রকাশ করুন</button><button id="reset">অনলাইনেরটা আনুন</button></div>
+<button id="unlink" style="width:100%;margin-top:8px">এই ফোন থেকে টোকেন মুছুন</button></div>
 </main>
 <dialog id="dlg"><form id="form">
 <input id="t" placeholder="প্রম্পটের নাম" required>
@@ -51,7 +55,41 @@ const $=id=>document.getElementById(id);
 let data=[],online=null,msg='লোড হচ্ছে…';
 const admin=new URLSearchParams(location.search).has('admin');
 let cat='সব',edit=null;
-const save=()=>{try{localStorage.setItem('promptGhor',JSON.stringify(data))}catch(e){alert('এই ব্রাউজারে সেভ হচ্ছে না')}};
+const save=()=>{try{localStorage.setItem('promptGhor',JSON.stringify(data))}catch(e){alert('এই ব্রাউজারে সেভ হচ্ছে না')}publish()};
+const API='https://api.github.com/repos/babairoynetwork-ai/Khushir-tool/contents/prompts.json';
+let token='',status='',queue=Promise.resolve();
+try{token=localStorage.getItem('promptGhorToken')||''}catch(e){}
+async function gh(opt={}){
+ const h={Accept:'application/vnd.github+json'};if(token)h.Authorization='Bearer '+token;
+ return fetch(API+(opt.method?'':'?ref=main'),{...opt,headers:h,cache:'no-store'});
+}
+async function readRemote(){
+ const r=await gh();
+ if(r.status===404)return{list:[],sha:undefined};
+ if(!r.ok)throw r.status;
+ const j=await r.json();
+ const list=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+ if(!Array.isArray(list))throw 0;
+ return{list,sha:j.sha};
+}
+// একটার পর একটা পাঠানো হয়, যাতে দ্রুত দুবার সেভ করলেও সংঘর্ষ না হয়
+function publish(){queue=queue.then(send);return queue}
+async function send(){
+ if(!token){status='⚠ এখনো প্রকাশ হয়নি। আগে নিচে টোকেন বসান।';return render()}
+ status='প্রকাশ হচ্ছে…';render();
+ try{
+  const text=JSON.stringify(data,null,1),{sha}=await readRemote();
+  let bin='';new TextEncoder().encode(text).forEach(b=>bin+=String.fromCharCode(b));
+  const r=await gh({method:'PUT',body:JSON.stringify({message:'প্রম্পট আপডেট [skip ci]',content:btoa(bin),sha,branch:'main'})});
+  if(!r.ok)throw r.status;
+  online=JSON.parse(text);
+  if(JSON.stringify(data)===text)try{localStorage.removeItem('promptGhor')}catch(e){}
+  status='✓ প্রকাশ হয়েছে। কয়েক মিনিটে সবাই দেখবে।';
+ }catch(e){
+  status='⚠ প্রকাশ হয়নি। '+(e===401?'টোকেন ভুল বা মেয়াদ শেষ।':e===403||e===404?'টোকেনে এই রিপোতে লেখার অনুমতি নেই।':'ইন্টারনেট দেখে আবার চেষ্টা করুন।');
+ }
+ render();
+}
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e}
 async function copy(text){
  try{await navigator.clipboard.writeText(text);return true}catch(e){
@@ -72,20 +110,31 @@ function render(){
   d.onclick=()=>{if(confirm('প্রম্পটটা মুছবেন?')){data=data.filter(x=>x!==p);save();render()}};
   row.append(b);if(admin)row.append(e,d);a.append(el('small',p.c),el('h2',p.t),el('p',p.x),row);return a}));
  if(!shown.length)$('list').append(el('p',msg||'কোনো প্রম্পট পাওয়া যায়নি'));
- if(admin)$('state').textContent=JSON.stringify(data)===JSON.stringify(online)?'✓ সবাই এই তালিকাই দেখছে':'⚠ বদলগুলো এখনো সবাই দেখছে না। prompts.json ডাউনলোড করে GitHub-এ আপলোড করুন।';
+ if(admin){
+  $('state').textContent=status||(JSON.stringify(data)===JSON.stringify(online)?'✓ সবাই এই তালিকাই দেখছে':'⚠ কিছু বদল এখনো প্রকাশ হয়নি।');
+  $('connect').hidden=!!token;$('unlink').hidden=!token;
+ }
 }
 $('q').oninput=render;
 $('add').onclick=()=>open_(null);
 $('cancel').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>{e.preventDefault();const n={t:$('t').value.trim(),c:$('c').value.trim(),x:$('x').value.trim()};
  edit?Object.assign(edit,n):data.unshift(n);save();$('dlg').close();render()};
-$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='prompts.json';a.click()};
+$('link').onclick=async()=>{
+ const v=$('tok').value.trim();if(!v)return;
+ token=v;$('tok').value='';
+ try{localStorage.setItem('promptGhorToken',v)}catch(e){}
+ if(JSON.stringify(data)!==JSON.stringify(online))return publish();
+ status='টোকেন রাখা হলো। পরের সেভে প্রকাশ হবে।';render();
+};
+$('send').onclick=publish;
+$('unlink').onclick=()=>{token='';status='';try{localStorage.removeItem('promptGhorToken')}catch(e){}render()};
 $('reset').onclick=()=>{if(confirm('আপলোড না করা বদলগুলো মুছে যাবে। ঠিক আছে?')){try{localStorage.removeItem('promptGhor')}catch(e){}location.reload()}};
 async function load(){
  let draft=null;
  if(admin)try{const s=JSON.parse(localStorage.getItem('promptGhor'));if(Array.isArray(s))draft=s}catch(e){}
- try{const r=await fetch(location.protocol==='file:'?'https://raw.githubusercontent.com/babairoynetwork-ai/Khushir-tool/main/prompts.json':'prompts.json',{cache:'no-store'});
-  if(r.status===404)online=[];else{if(!r.ok)throw 0;online=await r.json();if(!Array.isArray(online))throw 0}
+ try{if(admin)online=(await readRemote()).list;else{const r=await fetch('https://raw.githubusercontent.com/babairoynetwork-ai/Khushir-tool/main/prompts.json',{cache:'no-store'});
+  if(r.status===404)online=[];else{if(!r.ok)throw 0;online=await r.json();if(!Array.isArray(online))throw 0}}
   msg=''}
  catch(e){msg='প্রম্পট লোড হয়নি। ইন্টারনেট দেখে পেজ রিফ্রেশ করুন।'}
  data=draft||(online?online.slice():[]);
