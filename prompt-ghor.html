@@ -35,9 +35,10 @@ dialog form{display:grid;gap:10px}
 <input id="q" type="search" placeholder="প্রম্পট খুঁজুন…" aria-label="প্রম্পট খুঁজুন" style="margin-top:12px"></div></header>
 <main class="w">
 <div id="cats"></div>
-<button id="add" class="main" style="width:100%;margin-bottom:12px">+ নতুন প্রম্পট যোগ করুন</button>
+<button id="add" class="main" hidden style="width:100%;margin-bottom:12px">+ নতুন প্রম্পট যোগ করুন</button>
 <div id="list"></div>
-<div class="row" style="margin-top:16px"><button id="exp" style="flex:1">ব্যাকআপ নিন</button><button id="imp" style="flex:1">ব্যাকআপ ফেরান</button><input id="file" type="file" accept=".json" hidden></div>
+<div id="pub" hidden style="margin-top:16px"><p id="state" role="status"></p>
+<div class="row"><button id="exp" class="main">prompts.json ডাউনলোড</button><button id="reset">অনলাইনেরটা আনুন</button></div></div>
 </main>
 <dialog id="dlg"><form id="form">
 <input id="t" placeholder="প্রম্পটের নাম" required>
@@ -47,13 +48,8 @@ dialog form{display:grid;gap:10px}
 </form></dialog>
 <script>
 const $=id=>document.getElementById(id);
-let data=[
- {c:'ভিডিও',t:'হুক লাইন',x:'[বিষয়] নিয়ে ৩টা হুক লাইন দাও: চমকপ্রদ তথ্য, রহস্য, আর বিতর্কিত দাবি।'},
- {c:'ভিডিও',t:'রিলের স্ক্রিপ্ট',x:'[বিষয়] নিয়ে ৬০ সেকেন্ডের বাংলা ডকুমেন্টারি স্ক্রিপ্ট লেখো, শুরুতে জোরালো হুক থাকবে।'},
- {c:'ছবি',t:'থাম্বনেইল',x:'[বিষয়]-এর জন্য ৯:১৬ থাম্বনেইল বানাও, বড় বাংলা লেখা আর উজ্জ্বল রং।'},
- {c:'ওয়েবসাইট',t:'সাইট ডিজাইন',x:'[সাইটের নাম]-এর মোবাইল ডিজাইন প্রিভিউ দেখাও, আমি পছন্দ করলে তৈরি করবে।'}
-];
-try{const s=JSON.parse(localStorage.getItem('promptGhor'));if(Array.isArray(s))data=s}catch(e){}
+let data=[],online=null,msg='লোড হচ্ছে…';
+const admin=new URLSearchParams(location.search).has('admin');
 let cat='সব',edit=null;
 const save=()=>{try{localStorage.setItem('promptGhor',JSON.stringify(data))}catch(e){alert('এই ব্রাউজারে সেভ হচ্ছে না')}};
 function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e}
@@ -74,20 +70,30 @@ function render(){
   b.onclick=async()=>{const ok=await copy(p.x);b.textContent=ok?'✓ কপি হয়েছে':'কপি হয়নি';b.className='main done';setTimeout(()=>{b.textContent='কপি করুন';b.className='main'},1500)};
   e.onclick=()=>open_(p);
   d.onclick=()=>{if(confirm('প্রম্পটটা মুছবেন?')){data=data.filter(x=>x!==p);save();render()}};
-  row.append(b,e,d);a.append(el('small',p.c),el('h2',p.t),el('p',p.x),row);return a}));
- if(!shown.length)$('list').append(el('p','কোনো প্রম্পট পাওয়া যায়নি'));
+  row.append(b);if(admin)row.append(e,d);a.append(el('small',p.c),el('h2',p.t),el('p',p.x),row);return a}));
+ if(!shown.length)$('list').append(el('p',msg||'কোনো প্রম্পট পাওয়া যায়নি'));
+ if(admin)$('state').textContent=JSON.stringify(data)===JSON.stringify(online)?'✓ সবাই এই তালিকাই দেখছে':'⚠ বদলগুলো এখনো সবাই দেখছে না। prompts.json ডাউনলোড করে GitHub-এ আপলোড করুন।';
 }
 $('q').oninput=render;
 $('add').onclick=()=>open_(null);
 $('cancel').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>{e.preventDefault();const n={t:$('t').value.trim(),c:$('c').value.trim(),x:$('x').value.trim()};
  edit?Object.assign(edit,n):data.unshift(n);save();$('dlg').close();render()};
-$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='prompt-ghor-backup.json';a.click()};
-$('imp').onclick=()=>$('file').click();
-$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
- try{for(const p of JSON.parse(await f.text()))if(p.t&&p.c&&p.x&&!data.some(d=>d.t===p.t&&d.x===p.x))data.push({t:String(p.t),c:String(p.c),x:String(p.x)});save();render()}
- catch(err){alert('এটা সঠিক ব্যাকআপ ফাইল নয়')}};
-render();
+$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='prompts.json';a.click()};
+$('reset').onclick=()=>{if(confirm('আপলোড না করা বদলগুলো মুছে যাবে। ঠিক আছে?')){try{localStorage.removeItem('promptGhor')}catch(e){}location.reload()}};
+async function load(){
+ let draft=null;
+ if(admin)try{const s=JSON.parse(localStorage.getItem('promptGhor'));if(Array.isArray(s))draft=s}catch(e){}
+ try{const r=await fetch('prompts.json',{cache:'no-store'});
+  if(r.status===404)online=[];else{if(!r.ok)throw 0;online=await r.json();if(!Array.isArray(online))throw 0}
+  msg=''}
+ catch(e){msg='প্রম্পট লোড হয়নি। ইন্টারনেট দেখে পেজ রিফ্রেশ করুন।'}
+ data=draft||(online?online.slice():[]);
+ // অনলাইন তালিকা না পেলে যোগ/ডাউনলোড বন্ধ, নইলে পুরোনো প্রম্পট হারাতে পারে
+ if(admin&&(online||draft)){$('add').hidden=$('pub').hidden=false}
+ render();
+}
+load();
 </script>
 </body>
 </html>
