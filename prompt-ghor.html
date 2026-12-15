@@ -81,12 +81,12 @@ async function send(){
   const text=JSON.stringify(data,null,1),{sha}=await readRemote();
   let bin='';new TextEncoder().encode(text).forEach(b=>bin+=String.fromCharCode(b));
   const r=await gh({method:'PUT',body:JSON.stringify({message:'প্রম্পট আপডেট [skip ci]',content:btoa(bin),sha,branch:'main'})});
-  if(!r.ok)throw r.status;
+  if(!r.ok){let m='';try{m=(await r.json()).message}catch(x){}throw{s:r.status,m}}
   online=JSON.parse(text);
   if(JSON.stringify(data)===text)try{localStorage.removeItem('promptGhor')}catch(e){}
   status='✓ প্রকাশ হয়েছে। কয়েক মিনিটে সবাই দেখবে।';
  }catch(e){
-  status='⚠ প্রকাশ হয়নি। '+(e===401?'টোকেন ভুল বা মেয়াদ শেষ।':e===403||e===404?'টোকেনে এই রিপোতে লেখার অনুমতি নেই।':'ইন্টারনেট দেখে আবার চেষ্টা করুন।');
+  const s=e&&e.s||e,m=e&&e.m?' ('+e.m+')':'';status='⚠ প্রকাশ হয়নি। '+(s===401?'টোকেন ভুল বা মেয়াদ শেষ।':s===403||s===404?'টোকেনে এই রিপোতে লেখার অনুমতি নেই।':'কারণ: '+(s&&s.message||s)+m)+' [কোড: '+(s&&s.message||s)+']';
  }
  render();
 }
