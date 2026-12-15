@@ -84,7 +84,7 @@ $('reset').onclick=()=>{if(confirm('আপলোড না করা বদল�
 async function load(){
  let draft=null;
  if(admin)try{const s=JSON.parse(localStorage.getItem('promptGhor'));if(Array.isArray(s))draft=s}catch(e){}
- try{const r=await fetch('prompts.json',{cache:'no-store'});
+ try{const r=await fetch(location.protocol==='file:'?'https://raw.githubusercontent.com/babairoynetwork-ai/Khushir-tool/main/prompts.json':'prompts.json',{cache:'no-store'});
   if(r.status===404)online=[];else{if(!r.ok)throw 0;online=await r.json();if(!Array.isArray(online))throw 0}
   msg=''}
  catch(e){msg='প্রম্পট লোড হয়নি। ইন্টারনেট দেখে পেজ রিফ্রেশ করুন।'}
