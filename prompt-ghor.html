@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>প্রম্পট ঘর</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f7f4;color:#14211a;font-family:"Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+header{background:#14643a;color:#fff;padding:18px}
+.w{max-width:560px;margin:auto}
+h1{margin:0;font-size:28px}
+input,select,textarea,button{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid #14643a;background:#fff;color:#14643a;padding:0 16px;font-weight:700}
+.on,.main{background:#14643a;color:#fff}
+input,select,textarea{width:100%;padding:11px 14px;border:1px solid #cddbd2;border-radius:12px;background:#fff;color:#14211a}
+main{padding:12px 16px 40px}
+#cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+article,dialog{background:#fff;border:1px solid #dbe5de;border-radius:16px;padding:14px}
+article{margin-bottom:10px}
+article h2{margin:0;font-size:18px}
+article small{color:#14643a;font-weight:700}
+article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0 10px;color:#46564c}
+.row{display:flex;gap:8px}
+.row .main{flex:1}
+.done{background:#dcefe2;color:#0b4527}
+dialog{width:min(92vw,480px)}
+dialog::backdrop{background:#0007}
+dialog form{display:grid;gap:10px}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>প্রম্পট ঘর</h1><div>এক চাপে কপি, চ্যাটে পেস্ট</div>
+<input id="q" type="search" placeholder="প্রম্পট খুঁজুন…" aria-label="প্রম্পট খুঁজুন" style="margin-top:12px"></div></header>
+<main class="w">
+<div id="cats"></div>
+<button id="add" class="main" style="width:100%;margin-bottom:12px">+ নতুন প্রম্পট যোগ করুন</button>
+<div id="list"></div>
+<div class="row" style="margin-top:16px"><button id="exp" style="flex:1">ব্যাকআপ নিন</button><button id="imp" style="flex:1">ব্যাকআপ ফেরান</button><input id="file" type="file" accept=".json" hidden></div>
+</main>
+<dialog id="dlg"><form id="form">
+<input id="t" placeholder="প্রম্পটের নাম" required>
+<input id="c" placeholder="বিভাগ (যেমন: ভিডিও)" list="dl" required><datalist id="dl"></datalist>
+<textarea id="x" rows="7" placeholder="প্রম্পট লিখুন বা পেস্ট করুন" required></textarea>
+<div class="row"><button class="main">সেভ করুন</button><button type="button" id="cancel">বাতিল</button></div>
+</form></dialog>
+<script>
+const $=id=>document.getElementById(id);
+let data=[
+ {c:'ভিডিও',t:'হুক লাইন',x:'[বিষয়] নিয়ে ৩টা হুক লাইন দাও: চমকপ্রদ তথ্য, রহস্য, আর বিতর্কিত দাবি।'},
+ {c:'ভিডিও',t:'রিলের স্ক্রিপ্ট',x:'[বিষয়] নিয়ে ৬০ সেকেন্ডের বাংলা ডকুমেন্টারি স্ক্রিপ্ট লেখো, শুরুতে জোরালো হুক থাকবে।'},
+ {c:'ছবি',t:'থাম্বনেইল',x:'[বিষয়]-এর জন্য ৯:১৬ থাম্বনেইল বানাও, বড় বাংলা লেখা আর উজ্জ্বল রং।'},
+ {c:'ওয়েবসাইট',t:'সাইট ডিজাইন',x:'[সাইটের নাম]-এর মোবাইল ডিজাইন প্রিভিউ দেখাও, আমি পছন্দ করলে তৈরি করবে।'}
+];
+try{const s=JSON.parse(localStorage.getItem('promptGhor'));if(Array.isArray(s))data=s}catch(e){}
+let cat='সব',edit=null;
+const save=()=>{try{localStorage.setItem('promptGhor',JSON.stringify(data))}catch(e){alert('এই ব্রাউজারে সেভ হচ্ছে না')}};
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text||'';if(cls)e.className=cls;return e}
+async function copy(text){
+ try{await navigator.clipboard.writeText(text);return true}catch(e){
+  const a=el('textarea');a.value=text;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}
+}
+function open_(p){edit=p;$('t').value=p?p.t:'';$('c').value=p?p.c:'';$('x').value=p?p.x:'';$('dlg').showModal()}
+function render(){
+ const cats=[...new Set(data.map(p=>p.c))];
+ if(!cats.includes(cat))cat='সব';
+ $('cats').replaceChildren(...['সব',...cats].map(n=>{const b=el('button',n,n===cat?'on':'');b.onclick=()=>{cat=n;render()};return b}));
+ $('dl').replaceChildren(...cats.map(n=>{const o=el('option');o.value=n;return o}));
+ const q=$('q').value.trim().toLowerCase();
+ const shown=data.filter(p=>(cat==='সব'||p.c===cat)&&(p.t+' '+p.x).toLowerCase().includes(q));
+ $('list').replaceChildren(...shown.map(p=>{
+  const a=el('article'),row=el('div','','row'),b=el('button','কপি করুন','main'),e=el('button','এডিট'),d=el('button','মুছুন');
+  b.onclick=async()=>{const ok=await copy(p.x);b.textContent=ok?'✓ কপি হয়েছে':'কপি হয়নি';b.className='main done';setTimeout(()=>{b.textContent='কপি করুন';b.className='main'},1500)};
+  e.onclick=()=>open_(p);
+  d.onclick=()=>{if(confirm('প্রম্পটটা মুছবেন?')){data=data.filter(x=>x!==p);save();render()}};
+  row.append(b,e,d);a.append(el('small',p.c),el('h2',p.t),el('p',p.x),row);return a}));
+ if(!shown.length)$('list').append(el('p','কোনো প্রম্পট পাওয়া যায়নি'));
+}
+$('q').oninput=render;
+$('add').onclick=()=>open_(null);
+$('cancel').onclick=()=>$('dlg').close();
+$('form').onsubmit=e=>{e.preventDefault();const n={t:$('t').value.trim(),c:$('c').value.trim(),x:$('x').value.trim()};
+ edit?Object.assign(edit,n):data.unshift(n);save();$('dlg').close();render()};
+$('exp').onclick=()=>{const a=el('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='prompt-ghor-backup.json';a.click()};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+ try{for(const p of JSON.parse(await f.text()))if(p.t&&p.c&&p.x&&!data.some(d=>d.t===p.t&&d.x===p.x))data.push({t:String(p.t),c:String(p.c),x:String(p.x)});save();render()}
+ catch(err){alert('এটা সঠিক ব্যাকআপ ফাইল নয়')}};
+render();
+</script>
+</body>
+</html>
