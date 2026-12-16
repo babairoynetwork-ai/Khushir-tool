@@ -1,162 +1,59 @@
-
 <!doctype html>
 <html lang="bn">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#1f6b4f">
 <title>খুশির ঘর</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
-:root{--g:#188038;--gl:#e6f4ea;--ink:#202124;--mute:#5f6368;--line:#dadce0}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#f8faf8;color:var(--ink);font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
-.wrap{max-width:560px;margin:0 auto;padding-bottom:84px;min-height:100vh;background:#f8faf8}
-.top{display:flex;align-items:center;gap:8px;padding:8px 14px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.logo{width:32px;height:32px;border-radius:9px;background:#81c995;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
-.top b{font-size:1.05rem;line-height:1.7}
- 
-/* স্লাইডার */
-.sl{margin:12px 14px 0;border-radius:18px;overflow:hidden;position:relative;height:160px;background:#ddd}
-.track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
-.track::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;align-items:flex-end;padding:14px;color:#fff;font-weight:700;font-size:1.05rem;background-size:cover;background-position:center;text-shadow:0 1px 4px #0008}
-.dots{position:absolute;bottom:8px;right:12px;display:flex;gap:5px}
-.dots i{width:6px;height:6px;border-radius:50%;background:#fff7}.dots i.on{background:#fff}
- 
-.wel{text-align:center;margin:18px 14px 4px}
-.wel h1{font-size:1.25rem;margin:0;line-height:1.5}.wel p{margin:2px 0 0;color:var(--mute);font-size:.82rem}
- 
-/* ব্লগ */
-#blogBox{margin-top:14px}
-.bh{font-weight:700;font-size:.92rem;margin:0 14px 6px}
-.bview{overflow:hidden}
-.bt{display:flex;gap:10px;padding:0 14px;width:max-content;animation:mq var(--dur,30s) linear infinite}
-.bview.pause .bt{animation-play-state:paused}
-.bt a{display:block;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:.82rem;width:220px;white-space:normal;color:inherit;text-decoration:none;flex:none}
-.bt a small{display:block;color:var(--g);font-weight:700;font-size:.68rem}
-@keyframes mq{to{transform:translateX(-50%)}}
- 
-.sec{margin:18px 14px 8px;font-weight:700;font-size:.95rem}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 14px}
-.t{display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;color:inherit;text-decoration:none}
-a.t:active{background:#f1faf3;border-color:#81c995}
-.t .ic{width:46px;height:46px;border-radius:50%;background:var(--gl);display:inline-flex;align-items:center;justify-content:center;font-size:22px}
-.t b{display:block;font-size:.85rem;margin-top:6px}.t small{color:var(--mute);font-size:.7rem}
-.t.soon{opacity:.55;border-style:dashed}
-.foot{text-align:center;font-size:.72rem;color:var(--mute);margin:22px 14px 0}
- 
-/* বটম বার */
-.bar{position:fixed;bottom:0;left:0;right:0;margin:0 auto;max-width:560px;background:#fff;border-top:1px solid var(--line);display:flex;padding:8px 10px 10px;gap:6px;z-index:9}
-.bar a{flex:1;text-align:center;font-size:.68rem;color:var(--mute);padding:4px 0;text-decoration:none}
-.bar a span{display:block;font-size:1.25rem;line-height:1.3}
-.bar a.home{flex:0 0 76px;background:var(--gl);color:#137333;font-weight:700;border-radius:14px}
+body{margin:0;background:#f5f8f7;color:#1c2b26;font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,sans-serif;line-height:1.5}
+main{max-width:560px;margin:0 auto;padding:4px 10px 24px}
+h1{color:#1f6b4f;font-size:1.4rem;margin:12px 0}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.c{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;padding:10px 6px;background:#fff;border:1px solid #d5dedb;border-radius:8px;text-align:center;color:inherit;text-decoration:none;font-size:.9rem}
+a.c:active{background:#e8f2ee;border-color:#1f6b4f}
+.c i{font-style:normal;font-size:1.4rem}
+.c small{display:block;font-size:.7rem;color:#6b7a75}
+.soon{opacity:.55;border-style:dashed}
+#ins{width:100%;margin-top:12px;padding:12px;border:0;border-radius:8px;background:#1f6b4f;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+#tip{font-size:.85rem;background:#e8f2ee;border-radius:8px;padding:10px;margin:8px 0 0}
+.v{font-size:.72rem;color:#6b7a75;margin:12px 0 0}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top"><div class="logo">🏡</div><b>খুশির ঘর</b></div>
- 
-  <div class="sl" id="sl"><div class="track" id="track"></div><div class="dots" id="dots"></div></div>
- 
-  <div class="wel"><h1>Welcome to Khushir Ghar</h1><p>একটু খুশি, একটু সহজ, সব টুল একসাথে</p></div>
- 
-  <div id="blogBox" hidden>
-    <div class="bh">📰 নতুন ব্লগ পোস্ট</div>
-    <div class="bview" id="bview"><div class="bt" id="bt"></div></div>
-  </div>
- 
-  <div class="sec" id="tools">🛠️ টুলস</div>
-  <div class="grid">
-    <a class="t" href="video-maker.html"><div class="ic">🎬</div><b>মোশন ভিডিও মেকার</b><small>কোড থেকে MP4</small></a>
-    <a class="t" href="srt.html"><div class="ic">💬</div><b>SRT সাবটাইটেল</b><small>স্ক্রিপ্ট থেকে SRT</small></a>
-    <a class="t" href="script-writer.html"><div class="ic">✍️</div><b>স্ক্রিপ্ট রাইটার</b><small>হুক বেছে স্ক্রিপ্ট</small></a>
-    <a class="t" href="image-generator.html"><div class="ic">🖼️</div><b>ইমেজ জেনারেটর</b><small>Gemini দিয়ে ছবি</small></a>
-    <a class="t" href="https://labs.google/fx/tools/flow"><div class="ic">✨</div><b>AI Image Studio</b><small>Google Flow</small></a>
-    <a class="t" href="prompt-ghor.html"><div class="ic">📋</div><b>প্রম্পট ঘর</b><small>প্রম্পট কপি-পেস্ট</small></a>
-    <div class="t soon"><div class="ic">👤</div><b>চরিত্র পরিচয়</b><small>শীঘ্রই আসছে</small></div>
-    <div class="t soon"><div class="ic">🔒</div><b>স্টোরি লক চেকার</b><small>শীঘ্রই আসছে</small></div>
-  </div>
-  <div class="foot">সব টুল আপনার ফোন/ব্রাউজারেই চলে, আপনার লেখা কোনো সার্ভারে যায় না।</div>
+<main>
+<h1>খুশির ঘর</h1>
+<div class="g">
+  <a class="c" href="video-maker.html"><i>🎬</i><span>মোশন ভিডিও মেকার</span></a>
+  <a class="c" href="srt.html"><i>💬</i><span>SRT সাবটাইটেল</span></a>
+  <a class="c" href="script-writer.html"><i>✍️</i><span>স্ক্রিপ্ট রাইটার</span></a>
+  <a class="c" href="image-generator.html"><i>🖼️</i><span>ইমেজ জেনারেটর</span></a>
+  <a class="c" href="https://labs.google/fx/tools/flow"><i>✨</i><span>AI Image Studio</span></a>
+  <a class="c" href="prompt-ghor.html"><i>📋</i><span>প্রম্পট ঘর</span></a>
+  <div class="c soon"><i>👤</i><span>চরিত্র পরিচয়<small>শীঘ্রই আসছে</small></span></div>
+  <div class="c soon"><i>🔒</i><span>স্টোরি লক চেকার<small>শীঘ্রই আসছে</small></span></div>
 </div>
- 
-<div class="bar">
-  <a class="home" href="#" id="bHome"><span>🏠</span>হোম</a>
-  <a href="#tools"><span>🛠️</span>টুলস</a>
-  <a href="#" id="bBlog"><span>📰</span>ব্লগ</a>
-</div>
- 
+<button id="ins" type="button">📲 অ্যাপ ইনস্টল করুন</button>
+<p id="tip" role="status" hidden>Chrome-এর ওপরের ⋮ মেনু খুলে "Install app" বা "Add to Home screen" চাপুন। আগে ইনস্টল করা থাকলে ফোনের অ্যাপ তালিকায় খুশির ঘর খুঁজুন।</p>
+<p class="v">Version 1 · 16 Dec 2026</p>
+</main>
 <script>
-/* ============ এখানে বদলান ============
-   SLIDES  : ছবির ফাইলের নাম (repo-তে একই জায়গায় আপলোড করুন), সর্বোচ্চ ১০টা। খালি রাখলে রঙিন কার্ড দেখাবে।
-   SITE    : আপনার WordPress সাইটের ঠিকানা (যেমন 'https://example.com'), ব্লগ নিজে আসবে।
-   BLOGS   : সাইট না দিলে হাতে লিংক বসান: {title:'...', url:'https://...'} (সর্বোচ্চ ২০টা)
-*/
-const SLIDES=[
-  // {img:'slide1.jpg', title:'সব টুল এক জায়গায়'},
-];
-const SITE='';
-const BLOGS=[
-  // {title:'ভিডিওতে বাংলা ক্যাপশন কীভাবে দেবেন', url:'https://example.com/post-1'},
-];
- 
-/* ---------- স্লাইডার ---------- */
-const defaults=[
-  {bg:'linear-gradient(135deg,#34a853,#188038)',title:'সব টুল এক জায়গায়'},
-  {bg:'linear-gradient(135deg,#4285f4,#1a56c4)',title:'SRT, স্ক্রিপ্ট, ভিডিও'},
-  {bg:'linear-gradient(135deg,#f9ab00,#e37400)',title:'নতুন টুল আসছে'}
-];
-const slides=(SLIDES.length?SLIDES.map(s=>({bg:'url("'+s.img+'")',title:s.title||''})):defaults).slice(0,10);
-const track=document.getElementById('track'),dots=document.getElementById('dots');
-slides.forEach((s,i)=>{
-  const d=document.createElement('div');d.className='slide';d.style.backgroundImage=s.bg;d.textContent=s.title;track.appendChild(d);
-  const k=document.createElement('i');if(!i)k.className='on';dots.appendChild(k);
-});
-let cur=0;
-function go(i){cur=(i+slides.length)%slides.length;track.scrollTo({left:cur*track.clientWidth,behavior:'smooth'})}
-track.addEventListener('scroll',()=>{
-  const i=Math.round(track.scrollLeft/track.clientWidth);
-  [...dots.children].forEach((k,j)=>k.classList.toggle('on',j===i));cur=i;
-});
-if(slides.length>1)setInterval(()=>go(cur+1),3500);
- 
-/* ---------- ব্লগ ---------- */
-function showBlogs(list){
-  list=list.slice(0,20);
-  if(!list.length)return;
-  const bt=document.getElementById('bt');
-  const make=()=>list.forEach(p=>{
-    const a=document.createElement('a');a.href=p.url;
-    const s=document.createElement('small');s.textContent='ব্লগ';a.appendChild(s);
-    a.appendChild(document.createTextNode(p.title));bt.appendChild(a);
-  });
-  make();make(); // দুবার, যাতে অবিরাম স্লাইড হয়
-  bt.style.setProperty('--dur',Math.max(15,list.length*5)+'s');
-  document.getElementById('blogBox').hidden=false;
-  const v=document.getElementById('bview');
-  v.addEventListener('touchstart',()=>v.classList.add('pause'));
-  v.addEventListener('touchend',()=>setTimeout(()=>v.classList.remove('pause'),1500));
-}
-(async()=>{
-  if(SITE){
-    try{
-      const r=await fetch(SITE.replace(/\/$/,'')+'/wp-json/wp/v2/posts?per_page=20&_fields=title,link');
-      const j=await r.json();
-      const tmp=document.createElement('textarea');
-      showBlogs(j.map(p=>{tmp.innerHTML=p.title.rendered||p.title;return{title:tmp.value,url:p.link}}));
-      return;
-    }catch(e){}
-  }
-  showBlogs(BLOGS);
-})();
- 
-/* ---------- বটম বার ---------- */
-document.getElementById('bHome').onclick=e=>{e.preventDefault();window.scrollTo({top:0,behavior:'smooth'})};
-document.getElementById('bBlog').onclick=e=>{e.preventDefault();
-  const b=document.getElementById('blogBox');
-  if(!b.hidden)b.scrollIntoView({behavior:'smooth'});
-  else if(SITE)location.href=SITE;
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js');
+const ins=document.getElementById('ins'),tip=document.getElementById('tip');
+let ask=null;
+// ইনস্টল করা অ্যাপে বা APK-তে বাটন লাগে না
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone||window.AndroidBridge||location.protocol==='file:') ins.hidden=true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;tip.hidden=true});
+addEventListener('appinstalled',()=>{ins.hidden=true;tip.hidden=true});
+ins.onclick=async()=>{
+  if(!ask){tip.hidden=false;return}
+  ask.prompt();await ask.userChoice;ask=null;
 };
 </script>
 </body>
 </html>
- 
